@@ -1,273 +1,166 @@
-
+```html
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GameLand 🎮</title>
+<title>GameLand | دنیای بازی</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: Tahoma, Arial, sans-serif;
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    background:#070b16;
+    color:white;
+    font-family:Tahoma,Arial,sans-serif;
 }
 
-html { scroll-behavior: smooth; }
-
-body {
-  background:
-    radial-gradient(circle at 20% 10%, #25205a 0, transparent 30%),
-    radial-gradient(circle at 90% 80%, #32184b 0, transparent 30%),
-    #080b16;
-  color: white;
-  min-height: 100vh;
+header{
+    background:#10182b;
+    border-bottom:1px solid #243657;
+    padding:18px 5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
 }
 
-header {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  min-height: 75px;
-  padding: 15px 5%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  background: rgba(7,10,20,.92);
-  backdrop-filter: blur(15px);
-  border-bottom: 1px solid rgba(255,255,255,.08);
+.logo{
+    font-size:30px;
+    font-weight:bold;
+    color:#00d9ff;
 }
 
-.logo {
-  font-size: 28px;
-  font-weight: bold;
-  white-space: nowrap;
+nav{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
 }
 
-.logo span { color: #765cff; }
-
-nav {
-  display: flex;
-  gap: 25px;
-  flex-wrap: wrap;
+button,.navbtn{
+    border:0;
+    border-radius:9px;
+    padding:11px 17px;
+    background:#172640;
+    color:white;
+    cursor:pointer;
+    font-size:14px;
+    text-decoration:none;
 }
 
-nav a {
-  color: #ddd;
-  text-decoration: none;
-  transition: .2s;
+button:hover,.navbtn:hover{
+    background:#087fa8;
 }
 
-nav a:hover { color: #8068ff; }
-
-.hero {
-  min-height: 380px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 50px 20px;
-  background: radial-gradient(circle at center, #30246f, #10152d 55%, #080b16);
+.hero{
+    text-align:center;
+    padding:65px 15px 45px;
+    background:radial-gradient(ellipse at center,#12304c,#070b16 70%);
 }
 
-.hero h1 {
-  font-size: clamp(34px, 5vw, 58px);
-  margin-bottom: 20px;
+.hero h1{
+    font-size:45px;
+    margin:0 0 15px;
+    color:#00d9ff;
 }
 
-.hero h1 span { color: #8066ff; }
-
-.hero p {
-  color: #c3c6d5;
-  font-size: 18px;
-  line-height: 2;
-  margin-bottom: 30px;
+.hero p{
+    color:#b8c9df;
+    line-height:2;
 }
 
-.hero-btn {
-  display: inline-block;
-  padding: 14px 30px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #7055ff, #a455ff);
-  color: white;
-  text-decoration: none;
-  font-weight: bold;
-  transition: .25s;
+.search{
+    margin:25px auto;
+    width:min(90%,450px);
 }
 
-.hero-btn:hover { transform: translateY(-4px); }
-
-section {
-  width: 90%;
-  max-width: 1250px;
-  margin: 55px auto;
+.search input{
+    width:100%;
+    padding:15px;
+    border-radius:12px;
+    border:1px solid #29466b;
+    background:#111c30;
+    color:white;
+    font-size:16px;
+    outline:none;
 }
 
-.title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 25px;
+.section{
+    padding:25px 5%;
 }
 
-.title h2 { font-size: 29px; }
-
-.title span {
-  color: #aaa;
-  white-space: nowrap;
+.section h2{
+    border-right:4px solid #00d9ff;
+    padding-right:12px;
 }
 
-.search { margin-bottom: 25px; }
-
-.search input {
-  width: 100%;
-  padding: 17px 20px;
-  background: #111629;
-  color: white;
-  border: 1px solid rgba(255,255,255,.1);
-  border-radius: 14px;
-  outline: none;
-  font-size: 16px;
+.games{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:20px;
 }
 
-.search input:focus { border-color: #765cff; }
-
-.categories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 30px;
+.game{
+    background:linear-gradient(145deg,#17243b,#0e1525);
+    border:1px solid #253b5c;
+    border-radius:16px;
+    padding:22px;
+    transition:.25s;
 }
 
-.category {
-  border: 1px solid rgba(255,255,255,.1);
-  background: #141a30;
-  color: #bbb;
-  padding: 10px 18px;
-  border-radius: 25px;
-  cursor: pointer;
-  transition: .2s;
+.game:hover{
+    transform:translateY(-6px);
+    border-color:#00d9ff;
+    box-shadow:0 8px 30px #00d9ff22;
 }
 
-.category:hover,
-.category.active {
-  background: #725cff;
-  color: white;
+.icon{font-size:42px}
+
+.game h3{
+    color:#00d9ff;
 }
 
-.games-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 22px;
+.game p{
+    color:#b4c3d8;
+    min-height:45px;
+    line-height:1.9;
+    font-size:13px;
 }
 
-.game-card {
-  overflow: hidden;
-  background: linear-gradient(145deg, rgba(28,35,65,.98), rgba(12,16,30,.98));
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 20px;
-  transition: .3s;
+.play{
+    display:block;
+    text-align:center;
+    text-decoration:none;
+    color:white;
+    background:#087fa8;
+    padding:12px;
+    border-radius:9px;
+    margin-top:15px;
 }
 
-.game-card:hover {
-  transform: translateY(-8px);
-  border-color: #735cff;
-  box-shadow: 0 15px 40px rgba(0,0,0,.4);
+.play:hover{background:#00a9d6}
+
+#noResults{
+    display:none;
+    text-align:center;
+    padding:30px;
+    color:#ff9c9c;
 }
 
-.game-icon {
-  height: 170px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 75px;
-  background: radial-gradient(circle, #303b78, #141a35);
+footer{
+    text-align:center;
+    padding:30px;
+    color:#71839d;
+    border-top:1px solid #243657;
+    margin-top:50px;
 }
 
-.game-info { padding: 20px; }
-
-.game-info h3 {
-  font-size: 21px;
-  margin-bottom: 10px;
-}
-
-.game-info p {
-  color: #a6abc0;
-  font-size: 14px;
-  line-height: 1.8;
-  min-height: 50px;
-}
-
-.play {
-  width: 100%;
-  margin-top: 17px;
-  padding: 13px;
-  border: 0;
-  border-radius: 10px;
-  background: #7058ff;
-  color: white;
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-  transition: .2s;
-}
-
-.play:hover {
-  background: #8873ff;
-  transform: scale(1.02);
-}
-
-.about {
-  background: #101528;
-  border: 1px solid rgba(255,255,255,.07);
-  border-radius: 20px;
-  padding: 30px;
-  color: #bfc3d3;
-  line-height: 2;
-}
-
-.about h2 {
-  color: white;
-  margin-bottom: 12px;
-}
-
-footer {
-  margin-top: 80px;
-  padding: 35px 20px;
-  text-align: center;
-  background: #060811;
-  color: #777;
-  border-top: 1px solid rgba(255,255,255,.06);
-}
-
-footer span { color: #8066ff; }
-
-.empty {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 60px;
-  color: #aaa;
-  font-size: 18px;
-}
-
-@media (max-width: 700px) {
-  header {
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  nav {
-    justify-content: center;
-    gap: 15px;
-    font-size: 13px;
-  }
-
-  .hero p { font-size: 15px; }
-  section { width: 92%; }
-  .title h2 { font-size: 22px; }
+@media(max-width:600px){
+    .hero h1{font-size:30px}
+    header{justify-content:center}
 }
 </style>
 </head>
@@ -275,218 +168,140 @@ footer span { color: #8066ff; }
 <body>
 
 <header>
-  <div class="logo">Game<span>Land</span> 🎮</div>
+    <div class="logo">🎮 GameLand</div>
 
-  <nav>
-    <a href="#home">خانه</a>
-    <a href="#games-section">بازی‌ها</a>
-    <a href="#about">درباره</a>
-  </nav>
+    <nav>
+        <span id="username">👤 مهمان</span>
+        <a class="navbtn" href="account.html">حساب کاربری</a>
+        <a class="navbtn" href="admin.html">مدیریت</a>
+        <button onclick="logout()">خروج</button>
+    </nav>
 </header>
 
-<div class="hero" id="home">
-  <div>
-    <h1>به <span>GameLand</span> خوش آمدید</h1>
-    <p>
-      دنیای بازی‌های GameLand<br>
-      بازی مورد علاقه‌ات را انتخاب کن و شروع کن!
-    </p>
-    <a href="#games-section" class="hero-btn">
-      🎮 مشاهده بازی‌ها
-    </a>
-  </div>
-</div>
+<section class="hero">
+    <h1>WELCOME TO GAMELAND</h1>
+    <p>دنیای بازی‌های هیجان‌انگیز تو از اینجا شروع می‌شود!</p>
 
-<section id="games-section">
-
-  <div class="title">
-    <h2>🎮 بازی‌های GameLand</h2>
-    <span id="count">0 بازی</span>
-  </div>
-
-  <div class="search">
-    <input id="search" type="text" placeholder="🔎 جستجوی بازی...">
-  </div>
-
-  <div class="categories">
-    <button class="category active" data-category="all">همه</button>
-    <button class="category" data-category="action">⚔️ اکشن</button>
-    <button class="category" data-category="racing">🏎️ مسابقه‌ای</button>
-    <button class="category" data-category="horror">👻 ترسناک</button>
-    <button class="category" data-category="other">🎮 دیگر</button>
-  </div>
-
-  <div class="games-grid" id="games-list"></div>
-
+    <div class="search">
+        <input
+            id="search"
+            type="text"
+            placeholder="🔎 جست‌وجوی بازی..."
+            oninput="searchGames()"
+        >
+    </div>
 </section>
 
-<section id="about">
-  <div class="about">
-    <h2>🎮 درباره GameLand</h2>
-    <p>
-      GameLand مجموعه‌ای از بازی‌های HTML شخصی شماست.
-      برای اضافه کردن بازی جدید، فایل HTML آن را در همین پوشه
-      قرار دهید و نام فایل را در فهرست بازی‌ها ثبت کنید.
-    </p>
-    <p style="margin-top:10px">
-      برای اجرای بازی سه‌بعدی تانک، فایل
-      <b>tank.html</b>
-      باید کنار فایل اصلی سایت قرار داشته باشد.
-    </p>
-  </div>
+<section class="section">
+    <h2>🔥 بازی‌های GameLand</h2>
+
+    <div class="games" id="games">
+
+        <div class="game" data-name="air battle نبرد هوایی">
+            <div class="icon">✈️</div>
+            <h3>Air Battle</h3>
+            <p>نبرد هوایی و مقابله با دشمنان در آسمان.</p>
+            <a class="play" href="air.html">▶ بازی کن</a>
+        </div>
+
+        <div class="game" data-name="car escape ماشین فرار">
+            <div class="icon">🚗</div>
+            <h3>Car Escape</h3>
+            <p>با ماشین از موانع فرار کن و رکورد بزن.</p>
+            <a class="play" href="car.html">▶ بازی کن</a>
+        </div>
+
+        <div class="game" data-name="zeno f1 فرمول یک">
+            <div class="icon">🏎️</div>
+            <h3>ZENO F1</h3>
+            <p>مسابقه فرمول یک سه‌بعدی با رقیبان.</p>
+            <a class="play" href="cars.html">▶ بازی کن</a>
+        </div>
+
+        <div class="game" data-name="desert runner دونده صحرا">
+            <div class="icon">🌵</div>
+            <h3>Desert Runner</h3>
+            <p>از موانع عبور کن و رکورد خودت را بهتر کن.</p>
+            <a class="play" href="desert.html">▶ بازی کن</a>
+        </div>
+
+        <div class="game" data-name="shadow escape فرار از سایه">
+            <div class="icon">👤</div>
+            <h3>Shadow Escape</h3>
+            <p>از سایه‌های تعقیب‌کننده فرار کن.</p>
+            <a class="play" href="escape.html">▶ بازی کن</a>
+        </div>
+
+        <div class="game" data-name="fight مبارزه">
+            <div class="icon">🥊</div>
+            <h3>GameLand Fight</h3>
+            <p>با شخصیت‌های مختلف وارد مبارزه شو.</p>
+            <a class="play" href="mortal.html">▶ بازی کن</a>
+        </div>
+
+        <div class="game" data-name="space battle فضایی">
+            <div class="icon">🚀</div>
+            <h3>Space Battle</h3>
+            <p>در فضا با سفینه دشمنان را شکست بده.</p>
+            <a class="play" href="space.html">▶ بازی کن</a>
+        </div>
+
+        <div class="game" data-name="tank battle تانک">
+            <div class="icon">🛡️</div>
+            <h3>Tank Battle</h3>
+            <p>با تانک وارد میدان نبرد شو.</p>
+            <a class="play" href="tank.html">▶ بازی کن</a>
+        </div>
+
+    </div>
+
+    <div id="noResults">بازی موردنظر پیدا نشد!</div>
 </section>
 
 <footer>
-  ساخته شده برای <span>GameLand</span> 🎮
+    <h3>🎮 GAMELAND</h3>
+    <p>ساخته‌شده برای عاشقان بازی</p>
+    <p>© 2026 GameLand</p>
 </footer>
 
 <script>
-const gamesList = [
-  {
-    name: "حساب کاربری",
-    description: "صفحه حساب کاربری GameLand.",
-    icon: "👤",
-    file: "account.html",
-    category: "other"
-  },
-  {
-    name: "نبرد هوایی",
-    description: "بازی جنگی با هواپیما.",
-    icon: "✈️",
-    file: "air.html",
-    category: "action"
-  },
-  {
-    name: "بازی ماشین",
-    description: "با ماشین حرکت کن و بازی کن.",
-    icon: "🚗",
-    file: "car.html",
-    category: "racing"
-  },
-  {
-    name: "سروایول در بیابان",
-    description: "در یک محیط بیابانی زنده بمان.",
-    icon: "🏜️",
-    file: "desert.html",
-    category: "other"
-  },
-  {
-    name: "فرار از سایه",
-    description: "از سایه‌ها فرار کن و رکورد بزن.",
-    icon: "👤",
-    file: "escape.html",
-    category: "horror"
-  },
-  {
-    name: "Mortal",
-    description: "بازی مبارزه‌ای دو بعدی.",
-    icon: "🥊",
-    file: "mortal.html",
-    category: "action"
-  },
-  {
-    name: "نبرد فضایی",
-    description: "در فضا به مبارزه بپرداز.",
-    icon: "🚀",
-    file: "space.html",
-    category: "action"
-  },
-  {
-    name: "نبرد تانک‌ها V19",
-    description: "نبرد سه‌بعدی تانک‌ها؛ ارتقای زره و توپ، گاراژ، نقشه‌های بزرگ و دشمنان هوشمند.",
-    icon: "🛡️",
-    file: "tank.html",
-    category: "action"
-  }
-];
+const currentUser =
+localStorage.getItem("gamelandCurrentUser");
 
-const gamesContainer = document.getElementById("games-list");
-const searchInput = document.getElementById("search");
-const count = document.getElementById("count");
-const categoryButtons = document.querySelectorAll(".category");
+document.getElementById("username").textContent =
+currentUser ? "👤 " + currentUser : "👤 مهمان";
 
-let activeCategory = "all";
+function logout(){
+    localStorage.removeItem("gamelandCurrentUser");
+    location.href="account.html";
+}
 
-function showGames(list) {
-  gamesContainer.innerHTML = "";
-  count.textContent = list.length + " بازی";
+function searchGames(){
+    const query =
+    document.getElementById("search").value.trim().toLowerCase();
 
-  if (list.length === 0) {
-    gamesContainer.innerHTML =
-      '<div class="empty">😕 بازی پیدا نشد</div>';
-    return;
-  }
+    const games =
+    document.querySelectorAll(".game");
 
-  list.forEach(game => {
-    const card = document.createElement("article");
-    card.className = "game-card";
+    let found=0;
 
-    const icon = document.createElement("div");
-    icon.className = "game-icon";
-    icon.textContent = game.icon;
+    games.forEach(game=>{
+        const name=game.dataset.name.toLowerCase();
+        const title=game.innerText.toLowerCase();
 
-    const info = document.createElement("div");
-    info.className = "game-info";
+        const visible =
+        name.includes(query) || title.includes(query);
 
-    const title = document.createElement("h3");
-    title.textContent = game.name;
+        game.style.display=visible ? "block" : "none";
 
-    const desc = document.createElement("p");
-    desc.textContent = game.description;
-
-    const button = document.createElement("button");
-    button.className = "play";
-    button.textContent = "▶ شروع بازی";
-
-    button.addEventListener("click", () => {
-      openGame(game.file);
+        if(visible) found++;
     });
 
-    info.append(title, desc, button);
-    card.append(icon, info);
-    gamesContainer.appendChild(card);
-  });
+    document.getElementById("noResults").style.display =
+    found===0 ? "block" : "none";
 }
-
-function applyFilters() {
-  const query = searchInput.value.trim().toLocaleLowerCase("fa");
-
-  const filtered = gamesList.filter(game => {
-    const matchesCategory =
-      activeCategory === "all" ||
-      game.category === activeCategory;
-
-    const matchesText =
-      (game.name + " " + game.description)
-      .toLocaleLowerCase("fa")
-      .includes(query);
-
-    return matchesCategory && matchesText;
-  });
-
-  showGames(filtered);
-}
-
-function openGame(file) {
-  window.location.href = file;
-}
-
-searchInput.addEventListener("input", applyFilters);
-
-categoryButtons.forEach(button => {
-  button.addEventListener("click", () => {
-    categoryButtons.forEach(item => {
-      item.classList.remove("active");
-    });
-
-    button.classList.add("active");
-    activeCategory = button.dataset.category;
-    applyFilters();
-  });
-});
-
-showGames(gamesList);
 </script>
 
 </body>
 </html>
+```

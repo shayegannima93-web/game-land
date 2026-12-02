@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameLand | مدیریت</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#080b16;color:#f5f6ff;
+  font-family:Tahoma,Arial,sans-serif
+}
+header{
+  padding:22px 5%;background:#101528;
+  border-bottom:1px solid #765cff;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap
+}
+h1{font-size:23px;margin:0;color:#9a85ff}
+main{max-width:1100px;margin:auto;padding:22px}
+.card{
+  background:#12182b;border:1px solid #29334c;
+  padding:20px;border-radius:15px;margin-bottom:18px
+}
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;margin-bottom:18px
+}
+.stat small{color:#aab2cb}
+.stat strong{display:block;color:#a795ff;font-size:28px;margin-top:12px}
+h2{font-size:18px;margin:0 0 15px}
+p{line-height:2}
+input,button{
+  font:inherit;border-radius:9px;padding:12px
+}
+input{
+  width:100%;background:#090e1c;color:white;
+  border:1px solid #37415c;margin:8px 0
+}
+button{border:0;cursor:pointer;font-weight:bold}
+.purple{background:#765cff;color:white}
+.gray{background:#29344e;color:white}
+button:hover{filter:brightness(1.15)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.actions button{flex:1}
+.note{
+  color:#ffdc9a;background:#302719;
+  border:1px solid #69502c;border-radius:10px;
+  padding:13px;font-size:12px;line-height:2;margin-bottom:18px
+}
+.muted{font-size:12px;color:#aab2cb;line-height:2}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:470px}
+th,td{text-align:right;padding:13px 9px;border-bottom:1px solid #29334c}
+th{color:#aab2cb;font-size:12px}
+td{font-size:13px}
+.tag{
+  display:inline-block;background:#25334d;
+  padding:5px 9px;border-radius:20px;font-size:11px
+}
+.admin{background:#3d2b62;color:#dfcaff}
+#message{font-size:13px;color:#9ee8bd;line-height:2}
+#error{color:#ff9eaa;line-height:2}
+footer{text-align:center;padding:25px;color:#77809b;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎮 GameLand Admin</h1>
+  <button class="gray" id="logout">خروج از پنل</button>
+</header>
+
+<main>
+  <div class="note">
+    این نسخه از حساب‌های ذخیره‌شده در همین مرورگر استفاده می‌کند.
+    پنل برای آزمایش محلی است؛ فهرست ادمین در کد مرورگر قابل مشاهده
+    و تغییر است و برای امنیت سایت عمومی کافی نیست.
+  </div>
+
+  <div id="denied" class="card" hidden>
+    <h2>⛔ دسترسی مجاز نیست</h2>
+    <p>ابتدا با یک حساب مجاز وارد شوید. اگر حساب ادمین نیست،
+    نام آن را در فهرست ادمین‌های ابتدای کد بررسی کنید.</p>
+    <button class="purple" id="goLogin">رفتن به ورود</button>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="stats">
+      <div class="card stat">
+        <small>تعداد حساب‌ها</small>
+        <strong id="totalUsers">۰</strong>
+      </div>
+      <div class="card stat">
+        <small>تعداد ادمین‌های تنظیم‌شده</small>
+        <strong id="totalAdmins">۰</strong>
+      </div>
+      <div class="card stat">
+        <small>حساب‌های بدون نام قابل تشخیص</small>
+        <strong id="unknownUsers">۰</strong>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>🔎 جست‌وجوی کاربران</h2>
+      <input id="search" placeholder="نام کاربری را بنویس...">
+      <div class="actions">
+        <button class="purple" id="refresh">به‌روزرسانی فهرست</button>
+      </div>
+      <p id="message"></p>
+      <p id="error"></p>
+    </section>
+
+    <section class="card">
+      <h2>👥 کاربران ثبت‌نام‌شده</h2>
+      <p class="muted">
+        فهرست از کلید gamelandUsers خوانده می‌شود.
+        رمزهای عبور در جدول نمایش داده نمی‌شوند.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>نام کاربری</th>
+              <th>نقش</th>
+            </tr>
+          </thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+      <p id="result" class="muted"></p>
+    </section>
+  </div>
+</main>
+
+<footer>GameLand · پنل مدیریت محلی</footer>
+
+<script>
+"use strict";
+
+/*
+  نام حساب‌های ادمین را اینجا وارد کن.
+  نام‌ها باید دقیقاً با نام حساب ساخته‌شده یکسان باشند.
+  نمونه‌ها را با نام‌های واقعی خودت جایگزین کن.
+*/
+const ADMIN_USERNAMES = [
+  "YOUR_USERNAME",
+  "TRUSTED_ADMIN_1",
+  "TRUSTED_ADMIN_2"
+];
+
+const USERS_KEY = "gamelandUsers";
+const CURRENT_KEY = "gamelandCurrentUser";
+
+const $ = id => document.getElementById(id);
+const normalize = value => String(value || "").trim().toLowerCase();
+
+const admins = ADMIN_USERNAMES.map(normalize);
+const currentUser = localStorage.getItem(CURRENT_KEY) || "";
+
+function readUsers(){
+  try{
+    const data = JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+    if(!data || typeof data !== "object" || Array.isArray(data)){
+      return null;
+    }
+    return data;
+  }catch(error){
+    return null;
+  }
+}
+
+function isAllowed(){
+  return currentUser &&
+    admins.includes(normalize(currentUser));
+}
+
+function showLogin(){
+  window.location.href = "account.html";
+}
+
+$("goLogin").addEventListener("click", showLogin);
+
+$("logout").addEventListener("click", function(){
+  localStorage.removeItem(CURRENT_KEY);
+  showLogin();
+});
+
+function renderUsers(){
+  const users = readUsers();
+
+  if(users === null){
+    $("error").textContent =
+      "داده‌های کاربران قابل خواندن نیستند یا ساختار آن‌ها معتبر نیست.";
+    return;
+  }
+
+  const entries = Object.keys(users).filter(name =>
+    users[name] && typeof users[name] === "object"
+  );
+
+  const query = normalize($("search").value);
+
+  const filtered = entries.filter(name =>
+    normalize(name).includes(query)
+  );
+
+  $("totalUsers").textContent = entries.length.toLocaleString("fa-IR");
+  $("totalAdmins").textContent =
+    [...new Set(admins)].length.toLocaleString("fa-IR");
+
+  // این ساختار برای حساب‌های موجود در کد فعلی طراحی شده است.
+  $("unknownUsers").textContent = "۰";
+
+  const tbody = $("userRows");
+  tbody.replaceChildren();
+
+  if(filtered.length === 0){
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 3;
+    td.textContent = "حسابی پیدا نشد.";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
+  filtered.forEach((name, index) => {
+    const tr = document.createElement("tr");
+
+    const number = document.createElement("td");
+    number.textContent = (index + 1).toLocaleString("fa-IR");
+
+    const username = document.createElement("td");
+    username.textContent = name;
+
+    const role = document.createElement("td");
+    const badge = document.createElement("span");
+
+    const isAdmin = admins.includes(normalize(name));
+    badge.className = "tag" + (isAdmin ? " admin" : "");
+    badge.textContent = isAdmin ? "ادمین تنظیم‌شده" : "کاربر";
+
+    role.appendChild(badge);
+    tr.append(number, username, role);
+    tbody.appendChild(tr);
+  });
+
+  $("result").textContent =
+    "نمایش " + filtered.length.toLocaleString("fa-IR") +
+    " حساب از " + entries.length.toLocaleString("fa-IR") + " حساب.";
+}
+
+function init(){
+  if(!isAllowed()){
+    $("denied").hidden = false;
+    $("panel").hidden = true;
+    $("logout").textContent = "ورود";
+    $("logout").onclick = showLogin;
+    return;
+  }
+
+  $("denied").hidden = true;
+  $("panel").hidden = false;
+  renderUsers();
+}
+
+$("refresh").addEventListener("click", function(){
+  $("message").textContent = "فهرست به‌روزرسانی شد.";
+  $("error").textContent = "";
+  renderUsers();
+});
+
+$("search").addEventListener("input", renderUsers);
+
+init();
+</script>
+
+</body>
+</html>

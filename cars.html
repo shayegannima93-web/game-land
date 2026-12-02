@@ -1,0 +1,518 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZENO F1 V21.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#080d13;color:white;font-family:Tahoma,Arial}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:#07111dcc;border:1px solid #ffffff30;border-radius:12px;padding:12px}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px}
+#speed{font-size:29px;font-weight:bold;color:#ff3939}
+button,select{font-family:Tahoma;background:#26384c;color:white;border:0;border-radius:9px;padding:12px;cursor:pointer}
+#camera,#pause{position:fixed;top:100px;pointer-events:auto}
+#camera{right:12px}
+#pause{left:12px}
+#menu{position:fixed;inset:0;background:#08111df2;display:flex;align-items:center;justify-content:center;z-index:5}
+#menuBox{width:min(440px,94vw);max-height:94vh;overflow:auto;padding:22px;background:#101c2b;border:1px solid #ffffff30;border-radius:18px;text-align:center}
+h1{font-size:32px;color:#ef3434;letter-spacing:3px;margin:5px}
+p{color:#bdc9d7;font-size:12px;line-height:2}
+.setting{text-align:right;margin:10px 0;font-size:13px}
+select{width:100%;margin-top:6px}
+#start{width:100%;background:#e83232;font-size:18px;margin-top:12px}
+#countdown{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:90px;font-weight:bold;text-shadow:0 0 30px red;pointer-events:none}
+#message{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-size:12px;background:#0009;padding:9px 15px;border-radius:10px;white-space:nowrap}
+#mobile{position:fixed;bottom:20px;left:0;right:0;display:none;justify-content:space-between;padding:0 20px;pointer-events:none}
+.pad{display:flex;gap:9px;pointer-events:auto}
+.pad button{width:62px;height:62px;font-size:23px;background:#14283ccc;border:1px solid #ffffff55;touch-action:none}
+@media(max-width:700px){
+ #mobile{display:flex}
+ #message{bottom:95px}
+ #speed{font-size:23px}
+ #camera,#pause{top:88px}
+}
+</style>
+</head>
+<body>
+
+<div id="menu">
+ <div id="menuBox">
+  <h1>ZENO F1</h1>
+  <div style="color:#8fa4b9">RACING SIMULATOR · V21.1</div>
+  <p>مسابقه فرمول یک سه‌بعدی با رقیب‌های هوشمند</p>
+
+  <div class="setting">رنگ ماشین
+   <select id="carColor">
+    <option value="#d71920">قرمز</option>
+    <option value="#1677e8">آبی</option>
+    <option value="#eeeeee">سفید</option>
+    <option value="#171717">مشکی</option>
+    <option value="#e6b52b">طلایی</option>
+   </select>
+  </div>
+
+  <div class="setting">دوربین
+   <select id="cameraMode">
+    <option value="chase">تعقیبی</option>
+    <option value="cockpit">کابین</option>
+   </select>
+  </div>
+
+  <div class="setting">تعداد دور
+   <select id="laps">
+    <option value="3">۳ دور</option>
+    <option value="5">۵ دور</option>
+    <option value="10">۱۰ دور</option>
+   </select>
+  </div>
+
+  <div class="setting">تعداد رقیب
+   <select id="opponents">
+    <option value="0">بدون رقیب</option>
+    <option value="3">۳ رقیب</option>
+    <option value="5" selected>۵ رقیب</option>
+    <option value="8">۸ رقیب</option>
+    <option value="12">۱۲ رقیب</option>
+    <option value="16">۱۶ رقیب</option>
+    <option value="19">۱۹ رقیب</option>
+   </select>
+  </div>
+
+  <div class="setting">سختی رقیب‌ها
+   <select id="difficulty">
+    <option value="0.78">آسان</option>
+    <option value="1" selected>متوسط</option>
+    <option value="1.17">سخت</option>
+   </select>
+  </div>
+
+  <button id="start">شروع مسابقه</button>
+  <p>W گاز | S ترمز | A چپ | D راست<br>Space ترمز دستی | C تغییر دوربین</p>
+ </div>
+</div>
+
+<div id="hud">
+ <div id="top">
+  <div class="panel">
+   <div style="font-size:11px;color:#aab8c7">سرعت</div>
+   <div id="speed"><span id="speedNum">0</span> <small style="font-size:12px">KM/H</small></div>
+  </div>
+  <div class="panel" style="text-align:center">
+   رتبه: <span id="position">1/1</span>
+   <div style="margin-top:7px">دور <span id="lapNum">1</span>/<span id="lapTotal">3</span></div>
+   <div id="raceTime" style="margin-top:7px">00:00.000</div>
+  </div>
+ </div>
+ <button id="camera">دوربین: تعقیبی</button>
+ <button id="pause">توقف</button>
+ <div id="countdown"></div>
+ <div id="message">WASD برای رانندگی · C برای تغییر دوربین</div>
+</div>
+
+<div id="mobile">
+ <div class="pad">
+  <button id="left">◀</button>
+  <button id="right">▶</button>
+ </div>
+ <div class="pad">
+  <button id="brake">▼</button>
+  <button id="gas">▲</button>
+ </div>
+</div>
+
+<script>
+(function(){
+const sources=[
+ "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js",
+ "https://unpkg.com/three@0.160.0/build/three.min.js"
+];
+
+function loadThree(i){
+ if(window.THREE){init();return}
+ if(i>=sources.length){
+  document.getElementById("message").textContent="خطا در بارگذاری Three.js؛ اینترنت را بررسی کن.";
+  return;
+ }
+ const s=document.createElement("script");
+ s.src=sources[i];
+ s.onload=()=>window.THREE?init():loadThree(i+1);
+ s.onerror=()=>loadThree(i+1);
+ document.head.appendChild(s);
+}
+loadThree(0);
+
+function init(){
+const THREE=window.THREE;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8bb7d5);
+scene.fog=new THREE.Fog(0x8bb7d5,130,390);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1000);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xd9edff,0x48513d,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-70,110,40);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+scene.add(sun);
+
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x477b39),asphalt=mat(0x34383d);
+const white=mat(0xffffff),red=mat(0xd51d25);
+const dark=mat(0x11151a),rubber=mat(0x08090b);
+const glass=mat(0x172c3d,.2,.4);
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),grass);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.13;
+ground.receiveShadow=true;
+scene.add(ground);
+
+const points=[
+ new THREE.Vector3(-58,0,-90),new THREE.Vector3(10,0,-108),
+ new THREE.Vector3(85,0,-80),new THREE.Vector3(110,0,-25),
+ new THREE.Vector3(88,0,43),new THREE.Vector3(30,0,95),
+ new THREE.Vector3(-45,0,100),new THREE.Vector3(-110,0,58),
+ new THREE.Vector3(-115,0,-10),new THREE.Vector3(-90,0,-65)
+];
+const curve=new THREE.CatmullRomCurve3(points,true,"catmullrom",.45);
+const samples=500,trackWidth=17;
+const centers=[];
+for(let i=0;i<samples;i++)centers.push(curve.getPointAt(i/samples));
+
+function ribbon(offset,width,y,material){
+ const verts=[],indices=[];
+ for(let i=0;i<samples;i++){
+  const p=curve.getPointAt(i/samples);
+  const tan=curve.getTangentAt(i/samples).normalize();
+  const side=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+  const a=p.clone().addScaledVector(side,offset-width/2);
+  const b=p.clone().addScaledVector(side,offset+width/2);
+  a.y=y;b.y=y;
+  verts.push(a.x,a.y,a.z,b.x,b.y,b.z);
+ }
+ for(let i=0;i<samples;i++){
+  const n=(i+1)%samples;
+  indices.push(i*2,n*2,i*2+1,i*2+1,n*2,n*2+1);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,material);
+ mesh.receiveShadow=true;scene.add(mesh);
+}
+ribbon(0,trackWidth,.02,asphalt);
+ribbon(trackWidth/2+1.25,2.5,.04,red);
+ribbon(-trackWidth/2-1.25,2.5,.04,red);
+ribbon(trackWidth/2+.45,.65,.055,white);
+ribbon(-trackWidth/2-.45,.65,.055,white);
+
+const railMat=mat(0xb9c0c7,.35,.7);
+const supportMat=mat(0x343b43);
+for(const side of [-1,1]){
+ for(let i=0;i<samples;i+=3){
+  const p=curve.getPointAt(i/samples);
+  const tan=curve.getTangentAt(i/samples).normalize();
+  const normal=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+  const pos=p.clone().addScaledVector(normal,side*(trackWidth/2+4.2));
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.35,1.15,.35),supportMat);
+  post.position.set(pos.x,.58,pos.z);scene.add(post);
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(.35,.35,3),railMat);
+  rail.position.set(pos.x,1.15,pos.z);
+  rail.rotation.y=Math.atan2(-tan.x,-tan.z);
+  scene.add(rail);
+ }
+}
+
+const trunkMat=mat(0x5b3822),leafMat=mat(0x1c5728);
+for(let i=0;i<90;i++){
+ const p=curve.getPointAt(i/90);
+ const tan=curve.getTangentAt(i/90);
+ const normal=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+ for(const side of [-1,1]){
+  const q=p.clone().addScaledVector(normal,side*(25+Math.random()*25));
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,3,7),trunkMat);
+  trunk.position.set(q.x,1.5,q.z);scene.add(trunk);
+  const crown=new THREE.Mesh(new THREE.ConeGeometry(2.7,7,8),leafMat);
+  crown.position.set(q.x,6,q.z);scene.add(crown);
+ }
+}
+
+function buildCar(color){
+ const root=new THREE.Group();
+ const paint=mat(color,.28,.5),carbon=mat(0x101318,.42,.4);
+ function box(w,h,d,m,x,y,z){
+  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  o.position.set(x,y,z);
+  o.castShadow=true;root.add(o);return o;
+ }
+ box(2.05,.48,4.25,paint,0,.63,0);
+ box(1.65,.3,2.3,paint,0,.93,.15);
+ box(.55,.28,2.2,paint,0,.72,-2.75);
+ box(3.5,.12,.65,carbon,0,.38,-3.8);
+ box(2.9,.1,.4,carbon,0,.57,-3.55);
+ box(3.05,.16,.55,carbon,0,1.45,2.35);
+ box(.15,.85,.15,carbon,-.65,1,2.35);
+ box(.15,.85,.15,carbon,.65,1,2.35);
+ box(.55,.48,1.8,paint,-1.05,.58,.25);
+ box(.55,.48,1.8,paint,1.05,.58,.25);
+ const cockpit=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),glass);
+ cockpit.scale.set(.62,.48,1.05);
+ cockpit.position.set(0,1.15,-.25);root.add(cockpit);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xf3c42e));
+ helmet.position.set(0,1.28,-.35);root.add(helmet);
+ box(.8,.38,.5,carbon,0,1.05,.65);
+ box(1.65,.12,3.8,carbon,0,.32,0);
+ const wheels=[];
+ const front=[];
+ for(const x of [-1.2,1.2]){
+  for(const z of [-2.45,2]){
+   const pivot=new THREE.Group();
+   pivot.position.set(x,.48,z);root.add(pivot);
+   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.36,20),rubber);
+   tire.rotation.z=Math.PI/2;pivot.add(tire);
+   const rim=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.375,14),mat(0x9da6ae,.25,.85));
+   rim.rotation.z=Math.PI/2;pivot.add(rim);
+   wheels.push(pivot);
+   if(z<0)front.push(pivot);
+  }
+ }
+ root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ scene.add(root);
+ return {root,wheels,front};
+}
+
+const start=curve.getPointAt(.015);
+const startTangent=curve.getTangentAt(.015);
+const startYaw=Math.atan2(-startTangent.x,-startTangent.z);
+let player=buildCar(0xd71920);
+player.root.position.set(start.x,.05,start.z);
+player.root.rotation.y=startYaw;
+
+const opponentColors=[0x1677e8,0xf0eeee,0xe6b52b,0x24a36a,0x8839ba,
+ 0xff7700,0x00a9ad,0xe83e75,0x777777,0xc8d82c,0x2761b5,
+ 0xb12b2b,0x444444,0x26a6df,0x9b713b,0xdddddd,0x58a65b,0xa63cbd,0xeeee33];
+let opponents=[];
+
+function createOpponents(count,difficulty){
+ opponents.forEach(o=>scene.remove(o.car.root));
+ opponents=[];
+ for(let i=0;i<count;i++){
+  const car=buildCar(opponentColors[i%opponentColors.length]);
+  const progress=(.015-(i+1)*.008+1)%1;
+  const lane=(i%2===0?-1:1)*(1.7+(Math.floor(i/2)%2)*1.6);
+  const obj={car,progress,speed:(52+Math.random()*12)*difficulty,lane,offset:0};
+  opponents.push(obj);
+  placeOpponent(obj);
+ }
+}
+
+function placeOpponent(o){
+ const p=curve.getPointAt(o.progress);
+ const t=curve.getTangentAt(o.progress).normalize();
+ const side=new THREE.Vector3(t.z,0,-t.x).normalize();
+ o.car.root.position.copy(p).addScaledVector(side,o.lane);
+ o.car.root.position.y=.05;
+ o.car.root.rotation.y=Math.atan2(-t.x,-t.z);
+}
+
+let speed=0,steer=0,yaw=startYaw;
+let running=false,paused=false,cameraMode="chase";
+let totalLaps=3,lap=1,lastProgress=.015,raceStart=0;
+let difficulty=1;
+const keys={};
+const touch={left:false,right:false,gas:false,brake:false};
+const clock=new THREE.Clock();
+
+window.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+ if(e.key.toLowerCase()==="c")toggleCamera();
+ if(e.key==="Escape")togglePause();
+});
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+function bindTouch(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{e.preventDefault();touch[key]=true});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>
+  el.addEventListener(ev,e=>{e.preventDefault();touch[key]=false})
+ );
+}
+bindTouch("left","left");bindTouch("right","right");
+bindTouch("gas","gas");bindTouch("brake","brake");
+
+function toggleCamera(){
+ cameraMode=cameraMode==="chase"?"cockpit":"chase";
+ document.getElementById("camera").textContent="دوربین: "+(cameraMode==="chase"?"تعقیبی":"کابین");
+}
+document.getElementById("camera").onclick=toggleCamera;
+
+function togglePause(){
+ if(!running)return;
+ paused=!paused;
+ document.getElementById("pause").textContent=paused?"ادامه":"توقف";
+}
+document.getElementById("pause").onclick=togglePause;
+
+function nearestProgress(pos){
+ let best=Infinity,bestT=0;
+ for(let i=0;i<samples;i+=2){
+  const p=centers[i],d=(p.x-pos.x)**2+(p.z-pos.z)**2;
+  if(d<best){best=d;bestT=i/samples;}
+ }
+ return {t:bestT,d:Math.sqrt(best)};
+}
+
+let countdownToken=0;
+function countdown(){
+ const token=++countdownToken;
+ const el=document.getElementById("countdown");
+ el.style.display="flex";
+ const sequence=["3","2","1","GO!"];
+ let i=0;
+ function next(){
+  if(token!==countdownToken)return;
+  if(i>=sequence.length){
+   el.style.display="none";
+   running=true;paused=false;
+   raceStart=performance.now();clock.start();return;
+  }
+  el.textContent=sequence[i++];
+  setTimeout(next,850);
+ }
+ next();
+}
+
+document.getElementById("start").onclick=()=>{
+ countdownToken++;
+ totalLaps=Number(document.getElementById("laps").value);
+ difficulty=Number(document.getElementById("difficulty").value);
+ document.getElementById("lapTotal").textContent=totalLaps;
+ scene.remove(player.root);
+ player=buildCar(Number(document.getElementById("carColor").value));
+ player.root.position.set(start.x,.05,start.z);
+ yaw=startYaw;player.root.rotation.y=yaw;
+ speed=0;lap=1;lastProgress=.015;
+ document.getElementById("lapNum").textContent=lap;
+ document.getElementById("menu").style.display="none";
+ cameraMode=document.getElementById("cameraMode").value;
+ document.getElementById("camera").textContent="دوربین: "+(cameraMode==="chase"?"تعقیبی":"کابین");
+ createOpponents(Number(document.getElementById("opponents").value),difficulty);
+ running=false;paused=false;
+ document.getElementById("message").textContent="مسابقه شروع می‌شود!";
+ countdown();
+};
+
+function updateCar(dt){
+ if(!running||paused)return;
+ const gas=keys.w||keys.arrowup||touch.gas;
+ const brake=keys.s||keys.arrowdown||touch.brake;
+ const left=keys.a||keys.arrowleft||touch.left;
+ const right=keys.d||keys.arrowright||touch.right;
+ const hand=keys[" "];
+
+ if(gas)speed+=28*dt;
+ if(brake)speed-=48*dt;
+ if(!gas&&!brake)speed*=Math.pow(.985,dt*60);
+ if(hand)speed*=Math.pow(.94,dt*60);
+ speed=THREE.MathUtils.clamp(speed,-12,95);
+
+ // A چپ و D راست
+ const steerInput=(left?1:0)-(right?1:0);
+ steer=THREE.MathUtils.damp(steer,steerInput,.16,dt);
+ yaw+=steer*Math.min(Math.abs(speed)/35,1)*1.45*dt*(speed>=0?1:-1);
+
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ player.root.position.addScaledVector(forward,speed*dt*.42);
+ player.root.rotation.y=yaw;
+
+ for(const w of player.wheels){
+  w.children[0].rotation.x+=speed*dt*.42/.49;
+ }
+ for(const w of player.front)w.rotation.y=steer*.42;
+
+ const near=nearestProgress(player.root.position);
+ if(near.d>trackWidth/2-1)speed*=Math.pow(.975,dt*60);
+ if(near.d>trackWidth/2+7)speed*=Math.pow(.88,dt*60);
+
+ if(lastProgress>.88&&near.t<.12&&speed>4){
+  lap++;
+  if(lap>totalLaps){
+   lap=totalLaps;running=false;
+   document.getElementById("message").textContent="مسابقه تمام شد!";
+  }
+  document.getElementById("lapNum").textContent=lap;
+ }
+ lastProgress=near.t;
+ document.getElementById("speedNum").textContent=Math.round(Math.abs(speed)*3.6);
+
+ const elapsed=performance.now()-raceStart;
+ const mins=Math.floor(elapsed/60000),secs=Math.floor(elapsed/1000)%60,ms=Math.floor(elapsed%1000);
+ document.getElementById("raceTime").textContent=
+ String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0")+"."+String(ms).padStart(3,"0");
+}
+
+function updateOpponents(dt){
+ if(!running||paused)return;
+ const playerProgress=nearestProgress(player.root.position).t;
+ for(const o of opponents){
+  o.progress=(o.progress+o.speed*dt*.42/curve.getLength()+1)%1;
+  placeOpponent(o);
+ }
+ let rank=1;
+ for(const o of opponents){
+  let gap=playerProgress-o.progress;
+  if(gap<-.5)gap+=1;
+  if(gap>.5)gap-=1;
+  if(gap<0)rank++;
+ }
+ document.getElementById("position").textContent=rank+"/"+(opponents.length+1);
+}
+
+function updateCamera(dt){
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ if(cameraMode==="cockpit"){
+  camera.position.copy(player.root.position).add(new THREE.Vector3(0,1.75,0)).addScaledVector(forward,.55);
+  const look=player.root.position.clone().addScaledVector(forward,25);
+  look.y+=1.1;camera.lookAt(look);
+ }else{
+  const desired=player.root.position.clone().addScaledVector(forward,-9);
+  desired.y+=5;
+  camera.position.lerp(desired,1-Math.pow(.001,dt));
+  const look=player.root.position.clone().addScaledVector(forward,4);
+  look.y+=1;camera.lookAt(look);
+ }
+}
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ updateCar(dt);
+ updateOpponents(dt);
+ updateCamera(dt);
+ renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+}
+})();
+</script>
+</body>
+</html>

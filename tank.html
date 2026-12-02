@@ -3,536 +3,540 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GameLand Tank V19</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameLand Tank V23</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101820;color:#fff;font-family:Tahoma,Arial,sans-serif}
+body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Tahoma,Arial}
 #game{position:fixed;inset:0}
-button{font-family:inherit;cursor:pointer;background:#24384b;color:#fff;border:1px solid #627b91;border-radius:8px;padding:9px 13px;font-weight:bold}
-button:hover{background:#17664f}
-button:disabled{opacity:.4;cursor:not-allowed}
-#hud{position:fixed;inset:0;pointer-events:none;display:none}
-.panel{background:#101a28eF;border:1px solid #52677c;border-radius:12px;padding:12px}
-#stats{position:absolute;top:12px;right:12px;width:220px;line-height:1.9}
-#health{height:12px;background:#542b2b;border-radius:8px;overflow:hidden}
-#healthbar{height:100%;width:100%;background:#45e09b}
-#buttons{position:absolute;left:12px;top:12px;display:flex;gap:6px;pointer-events:auto}
-#message{position:absolute;top:24%;left:50%;transform:translateX(-50%);font-size:22px;font-weight:bold;text-shadow:0 2px 8px black;text-align:center;max-width:90%;white-space:pre-line}
-#help{position:absolute;right:12px;bottom:12px;font-size:12px;line-height:2}
-#minimap{position:absolute;left:12px;bottom:12px;width:135px;height:135px;background:#1a2c24;border:1px solid #b5c5b8;border-radius:7px}
-#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:15px;background:radial-gradient(ellipse at top,#273d4d,#070b12 75%);overflow:auto}
-#box{width:min(950px,100%);max-height:95vh;overflow:auto;padding:22px;border:1px solid #526a80;background:#101a28f5;border-radius:18px}
-h1{margin:0;color:#6cebb5;font-size:clamp(25px,4vw,40px)}
-h2{font-size:17px;color:#91d6ff;margin:22px 0 10px}
-p{line-height:1.8}
-.small{font-size:12px;color:#afbdcc;line-height:1.9}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.card{background:#1b2a3b;border:1px solid #465d73;border-radius:11px;padding:12px;text-align:center}
-.card.selected{border:2px solid #61e8b0}
-.card h3{font-size:15px;margin:5px 0 10px}
-.card p{font-size:12px;margin:5px 0;color:#c1cbd6}
-.card button{width:100%;margin-top:7px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.row button{flex:1}
-.primary{background:#087d5c;border-color:#38c99b}
-.danger{background:#682e2e}
-.upgrade{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #34495b}
-.upgrade button{min-width:120px}
-#mobile{position:absolute;left:50%;bottom:15px;transform:translateX(-50%);display:none;gap:5px;pointer-events:auto}
-#mobile button{width:46px;height:46px;padding:5px;font-size:18px}
-@media(max-width:650px){
- #box{padding:14px}#help{display:none}#stats{width:180px;font-size:12px}
- #minimap{width:100px;height:100px}#mobile{display:flex}
+canvas{display:block}
+#menu{
+ position:fixed;inset:0;z-index:5;background:linear-gradient(135deg,#101820ee,#172b36ee);
+ display:flex;align-items:center;justify-content:center;text-align:center;padding:20px
 }
+.panel{width:min(620px,95vw);background:#172631;border:1px solid #46616e;border-radius:18px;padding:25px;box-shadow:0 15px 60px #0008}
+h1{color:#ffc247;margin-top:0;font-size:32px}
+h2{font-size:19px}
+select,button{font:inherit;border:0;border-radius:9px;padding:12px;margin:5px;background:#263e4c;color:white}
+button{cursor:pointer;background:#e3a72d;color:#17212a;font-weight:bold}
+button:hover{filter:brightness(1.15)}
+#hud{position:fixed;top:12px;left:12px;right:12px;z-index:2;display:none;pointer-events:none}
+.hudbox{background:#101820cc;border:1px solid #71818a;border-radius:10px;padding:10px;display:inline-block;margin:3px}
+#help{position:fixed;bottom:12px;left:12px;z-index:3;background:#101820bb;padding:10px;border-radius:10px;font-size:12px;display:none}
+#mobile{position:fixed;bottom:15px;right:15px;z-index:4;display:none;gap:8px}
+#mobile button{width:58px;height:58px;border-radius:50%;font-size:20px;background:#263e4ddd;color:white;border:1px solid #aaa}
+#mobileFire{background:#c64a35!important}
+@media(max-width:800px){#mobile{display:flex}#help{display:none}}
 </style>
 </head>
 <body>
 <div id="game"></div>
 
-<div id="hud">
- <div id="stats" class="panel">
-  <b id="tankLabel">تانک متوسط</b><br>
-  موج: <b id="wave">1</b> | امتیاز: <b id="score">0</b><br>
-  سکه: <b id="coins">0</b><br>
-  سلامتی: <b id="hp">100</b>
-  <div id="health"><div id="healthbar"></div></div>
-  مهمات: <b id="ammo">12</b> / 12<br>
-  قطعات: <b id="parts">سالم</b>
- </div>
- <div id="buttons">
-  <button id="pauseBtn">⏸ توقف</button>
-  <button id="repairBtn">🔧 تعمیر</button>
-  <button id="menuBtn">☰ منو</button>
- </div>
- <div id="message"></div>
- <canvas id="minimap" width="135" height="135"></canvas>
- <div id="help" class="panel">
-  W A S D حرکت · موس نشانه‌گیری<br>
-  کلیک چپ یا Space شلیک<br>
-  R پرکردن مهمات · E تعمیر قطعات<br>
-  Shift حرکت سریع
- </div>
- <div id="mobile">
-  <button data-key="w">▲</button>
-  <button data-key="a">◀</button>
-  <button data-key="s">▼</button>
-  <button data-key="d">▶</button>
-  <button id="mobileFire">🔥</button>
+<div id="menu">
+ <div class="panel">
+  <h1>GAMELAND TANK</h1>
+  <h2>نسخه V23</h2>
+  <p>تانک خودت را انتخاب کن و وارد میدان نبرد شو</p>
+  <div>
+   <label>تانک:</label>
+   <select id="tankChoice">
+    <option value="scout">SCOUT - سبک</option>
+    <option value="guardian">GUARDIAN - سنگین</option>
+    <option value="striker">STRIKER - سریع</option>
+   </select>
+  </div>
+  <div>
+   <label>نقشه:</label>
+   <select id="mapChoice">
+    <option value="forest">جنگل</option>
+    <option value="desert">بیابان</option>
+    <option value="city">شهر</option>
+   </select>
+  </div>
+  <div>
+   <label>نوع کنترل:</label>
+   <select id="controlChoice">
+    <option value="tank">کنترل تانکی</option>
+    <option value="car">کنترل ماشینی</option>
+   </select>
+  </div>
+  <br>
+  <button id="start">شروع بازی</button>
+  <p style="color:#aabac2;font-size:12px">W/S حرکت | A/D چرخش | ماوس هدف‌گیری | کلیک چپ شلیک</p>
  </div>
 </div>
 
-<div id="menu">
- <div id="box">
-  <h1>GAMELAND TANK V19</h1>
-  <p class="small">نبرد تانک‌ها · نقشه بزرگ · گاراژ · ارتقا · آسیب قطعات · دشمنان هوشمند</p>
-  <div class="row">
-   <div class="panel">💰 سکه: <b id="menuCoins">0</b></div>
-   <div class="panel">🏆 بهترین موج: <b id="bestWave">0</b></div>
-  </div>
-  <h2>۱. گاراژ تانک‌ها</h2>
-  <div id="tankCards" class="grid"></div>
-  <h2>۲. انتخاب نقشه</h2>
-  <div id="mapCards" class="grid"></div>
-  <h2>۳. ارتقای تانک</h2>
-  <div class="panel"><div id="upgradeList"></div></div>
-  <div class="row">
-   <button id="garageRepair">تعمیر کامل — ۳۰ سکه</button>
-   <button id="resetSave" class="danger">پاک‌کردن ذخیره</button>
-  </div>
-  <h2>۴. شروع نبرد</h2>
-  <div class="row">
-   <button id="startBtn" class="primary">🚀 شروع بازی</button>
-   <button id="resumeBtn">▶ ادامه بازی</button>
-  </div>
-  <p class="small">اگر بازی بارگذاری نشد، اینترنت را بررسی کن؛ موتور سه‌بعدی از CDN بارگیری می‌شود.</p>
-  <p id="error" class="small" style="color:#ff9999"></p>
+<div id="hud">
+ <div class="hudbox">❤️ جان: <span id="health">100</span></div>
+ <div class="hudbox">🎯 امتیاز: <span id="score">0</span></div>
+ <div class="hudbox">💥 مهمات: <span id="ammo">30</span></div>
+ <div class="hudbox">🌟 مرحله: <span id="level">1</span></div>
+ <div class="hudbox"><button id="back">منو</button></div>
+</div>
+
+<div id="help">W/S حرکت | A/D چرخش | Shift سرعت | Space ترمز | R مهمات | کلیک چپ شلیک | راست‌کلیک چرخش دوربین</div>
+
+<div id="mobile">
+ <div>
+  <button data-key="w">▲</button><br>
+  <button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button>
  </div>
+ <button id="mobileFire">●</button>
 </div>
 
 <script type="module">
-const $=id=>document.getElementById(id);
-try{
- const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
- startApp(THREE);
-}catch(e){
- $('error').textContent='خطا در بارگذاری Three.js: '+e.message;
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const container=document.getElementById("game");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8db5c8);
+scene.fog=new THREE.Fog(0x8db5c8,55,150);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdceeff,0x48513b,2));
+const sun=new THREE.DirectionalLight(0xffedcf,2.5);
+sun.position.set(-35,60,25);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
+
+const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const materials={
+ green:mat(0x435b39),dark:mat(0x20282b),metal:mat(0x56636a,.35,.65),
+ track:mat(0x77766b),sand:mat(0xc3a16b),grass:mat(0x536b3b),
+ city:mat(0x777d80),red:mat(0xa83225),black:mat(0x171b20),
+ yellow:mat(0xd5a53c),glass:mat(0x243c4c,.2,.4)
+};
+
+function box(parent,w,h,d,material,x=0,y=0,z=0){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
+}
+function cylinder(parent,r1,r2,h,material,x=0,y=0,z=0,segments=16){
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
+}
+function zCylinder(parent,r1,r2,length,material,x,y,z){
+ const m=cylinder(parent,r1,r2,length,material,x,y,z,20);
+ m.rotation.x=Math.PI/2;
+ return m;
 }
 
-function startApp(THREE){
-const TANKS=[
- {id:'light',name:'تانک سبک',price:0,hp:100,speed:9,damage:18,reload:500,color:0x5d9a61,desc:'سریع و چابک'},
- {id:'medium',name:'تانک متوسط',price:0,hp:140,speed:6,damage:26,reload:750,color:0xafa06a,desc:'متعادل و مناسب شروع'},
- {id:'heavy',name:'تانک سنگین',price:180,hp:240,speed:3.8,damage:42,reload:1100,color:0x6a7b86,desc:'زره و سلامتی بالا'},
- {id:'hunter',name:'شکارچی',price:300,hp:125,speed:5.4,damage:55,reload:1300,color:0x76638b,desc:'گلوله قدرتمند'},
- {id:'rapid',name:'تندرو',price:380,hp:115,speed:7.4,damage:14,reload:260,color:0x8a9a48,desc:'سرعت شلیک بالا'},
- {id:'assault',name:'تهاجمی',price:550,hp:180,speed:5.2,damage:35,reload:620,color:0x9a5744,desc:'مناسب نبردهای سنگین'}
-];
-const MAPS=[
- {id:'desert',name:'بیابان',color:0xb7a06d},
- {id:'forest',name:'جنگل',color:0x4e7048},
- {id:'city',name:'شهر متروکه',color:0x686e78},
- {id:'base',name:'پایگاه نظامی',color:0x64735c}
-];
-const UPG=[
- {id:'armor',name:'زره تقویتی',desc:'افزایش سلامتی',cost:80,max:5},
- {id:'cannon',name:'توپ قوی‌تر',desc:'افزایش آسیب گلوله',cost:100,max:5},
- {id:'engine',name:'موتور بهتر',desc:'افزایش سرعت',cost:75,max:5},
- {id:'reload',name:'بارگذاری سریع',desc:'شلیک سریع‌تر',cost:110,max:5}
-];
-const fresh=()=>({coins:200,best:0,unlocked:['light','medium'],tank:'medium',map:'desert',upgrades:{armor:0,cannon:0,engine:0,reload:0}});
-let save;
-try{save={...fresh(),...JSON.parse(localStorage.getItem('gamelandV19')||'{}')};save.upgrades={...fresh().upgrades,...save.upgrades};}
-catch{save=fresh()}
-if(!Array.isArray(save.unlocked))save.unlocked=['light','medium'];
-let tankId=save.tank||'medium',mapId=save.map||'desert';
-let renderer,scene,camera,clock,world,player;
-let enemies=[],shots=[],particles=[],obstacles=[];
-let running=false,paused=false,over=false;
-let x=0,z=0,angle=0,aimX=0,aimZ=-20,hp=100,ammo=12,score=0,wave=1;
-let keys={},lastShot=0,fireHeld=false,spawnTimer=0,spawnLeft=0,raf=0,msgTimer;
-const mini=$('minimap'),ctx=mini.getContext('2d');
-const tank=()=>TANKS.find(t=>t.id===tankId)||TANKS[1];
-const map=()=>MAPS.find(m=>m.id===mapId)||MAPS[0];
-const lv=id=>save.upgrades[id]||0;
-function persist(){localStorage.setItem('gamelandV19',JSON.stringify(save));updateMoney()}
-function updateMoney(){
- $('coins').textContent=save.coins;$('menuCoins').textContent=save.coins;
- $('bestWave').textContent=save.best;
+let player=null;
+let enemies=[];
+let bullets=[];
+let explosions=[];
+let obstacles=[];
+let trees=[];
+let keys={};
+let score=0,ammo=30,health=100;
+let running=false;
+let controlMode="tank";
+let cameraAngle=0;
+let cameraDistance=10;
+let lastShot=0;
+let reloadTime=0;
+let gameLevel=1;
+
+function clearScene(){
+ while(scene.children.length>0)scene.remove(scene.children[0]);
+ scene.add(new THREE.HemisphereLight(0xdceeff,0x48513b,2));
+ scene.add(sun);
+ bullets.forEach(b=>scene.remove(b.mesh));
+ explosions.forEach(e=>scene.remove(e.mesh));
+ bullets=[];explosions=[];enemies=[];obstacles=[];trees=[];
 }
-function renderMenu(){
- $('tankCards').innerHTML=TANKS.map(t=>{
- const unlocked=save.unlocked.includes(t.id);
- return `<div class="card ${t.id===tankId?'selected':''}">
- <h3>${t.name}</h3><p>${t.desc}</p>
- <p>سلامتی ${t.hp} · قدرت ${t.damage}</p><p>سرعت ${t.speed}</p>
- <button data-tank="${t.id}">${unlocked?(t.id===tankId?'انتخاب شده':'انتخاب'):('خرید · '+t.price+' سکه')}</button></div>`;
- }).join('');
- $('mapCards').innerHTML=MAPS.map(m=>`<div class="card ${m.id===mapId?'selected':''}">
- <h3>${m.name}</h3><p>نقشه بزرگ ۳۰۰×۳۰۰</p>
- <button data-map="${m.id}">${m.id===mapId?'انتخاب شده':'انتخاب نقشه'}</button></div>`).join('');
- $('upgradeList').innerHTML=UPG.map(u=>{
- const n=lv(u.id),cost=u.cost*(n+1);
- return `<div class="upgrade"><div><b>${u.name}</b><div class="small">${u.desc} · سطح ${n}/${u.max}</div></div>
- <button data-up="${u.id}" ${n>=u.max?'disabled':''}>${n>=u.max?'حداکثر':cost+' سکه'}</button></div>`;
- }).join('');
- updateMoney();
-}
-$('tankCards').onclick=e=>{
- const b=e.target.closest('[data-tank]');if(!b)return;
- const t=TANKS.find(t=>t.id===b.dataset.tank);
- if(!save.unlocked.includes(t.id)){
-  if(save.coins<t.price){show('سکه کافی نیست');return}
-  save.coins-=t.price;save.unlocked.push(t.id);
- }
- tankId=t.id;save.tank=t.id;persist();renderMenu();
-};
-$('mapCards').onclick=e=>{
- const b=e.target.closest('[data-map]');if(!b)return;
- mapId=b.dataset.map;save.map=mapId;persist();renderMenu();
-};
-$('upgradeList').onclick=e=>{
- const b=e.target.closest('[data-up]');if(!b)return;
- const u=UPG.find(u=>u.id===b.dataset.up),n=lv(u.id),cost=u.cost*(n+1);
- if(n>=u.max||save.coins<cost){show('سکه کافی نیست یا ارتقا کامل است');return}
- save.coins-=cost;save.upgrades[u.id]=n+1;persist();renderMenu();
-};
-$('garageRepair').onclick=()=>{
- if(save.coins<30){show('۳۰ سکه برای تعمیر لازم است');return}
- save.coins-=30;persist();if(player){hp=maxHp();updateHUD()}renderMenu();
-};
-$('resetSave').onclick=()=>{
- if(confirm('تمام ذخیره‌های V19 پاک شوند؟')){
-  save=fresh();tankId='medium';mapId='desert';persist();renderMenu();
- }
-};
-$('startBtn').onclick=()=>startGame();
-$('resumeBtn').onclick=()=>{
- if(!renderer||!player){startGame();return}
- $('menu').style.display='none';over=false;paused=false;running=true;
- clock.getDelta();loop();
-};
-$('menuBtn').onclick=()=>{
- running=false;paused=true;$('menu').style.display='flex';renderMenu();
-};
-$('pauseBtn').onclick=()=>{
- if(!renderer)return;
- paused=!paused;running=!paused;
- $('pauseBtn').textContent=paused?'▶ ادامه':'⏸ توقف';
- if(!paused){clock.getDelta();loop()}
-};
-$('repairBtn').onclick=repairParts;
-function show(s){
- $('message').textContent=s;clearTimeout(msgTimer);
- msgTimer=setTimeout(()=>$('message').textContent='',2200);
-}
-function mat(c,r=.8,m=.05){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m})}
-function add(g,m,x,y,z,parent=world){
- const o=new THREE.Mesh(g,m);o.position.set(x,y,z);
- o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;
-}
-function box(x,y,z,w,h,d,c,parent=world){
- return add(new THREE.BoxGeometry(w,h,d),mat(c),x,y,z,parent);
-}
-function cylinder(x,y,z,rt,rb,h,c,parent=world){
- return add(new THREE.CylinderGeometry(rt,rb,h,12),mat(c),x,y,z,parent);
-}
-function makeTank(color){
- const g=new THREE.Group(),bodyMat=mat(color,.7,.15),dark=mat(0x20272d,.9);
- add(new THREE.BoxGeometry(2.6,.85,3.5),bodyMat,0,.8,0,g);
- for(const s of [-1,1]){
-  add(new THREE.BoxGeometry(.5,.72,3.8),dark,s*1.45,.52,0,g);
-  for(let i=0;i<5;i++){
-   const w=add(new THREE.CylinderGeometry(.24,.24,.16,12),mat(0x4a5459),s*1.72,.46,-1.4+i*.68,g);
-   w.rotation.z=Math.PI/2;
+
+function makeTank(type="scout",enemy=false){
+ const root=new THREE.Group();
+ const config={
+  scout:{color:0x536d43,width:2.1,length:3.5,speed:13,hp:65,barrel:3.1},
+  guardian:{color:0x455b42,width:2.7,length:4.2,speed:8,hp:130,barrel:3.5},
+  striker:{color:0x4d5962,width:2.2,length:3.7,speed:11,hp:85,barrel:3.4}
+ };
+ const c=config[type]||config.scout;
+ const bodyMat=mat(enemy?0x843c32:c.color);
+ const trackMat=mat(0x202326,.8);
+ const wheelMat=mat(0x343b3d,.5,.4);
+
+ box(root,c.width,.65,c.length,bodyMat,0,.8,0);
+ box(root,c.width+.25,.45,c.length+.3,trackMat,0,.42,0);
+
+ for(const side of [-1,1]){
+  box(root,.35,.7,c.length+.25,trackMat,side*(c.width/2+.05),.5,0);
+  for(let i=-2;i<=2;i++){
+   const wheel=cylinder(root,.34,.34,.16,wheelMat,side*(c.width/2+.1),.48,i*.65,16);
+   wheel.rotation.z=Math.PI/2;
   }
  }
- const pivot=new THREE.Group();pivot.position.set(0,1.25,0);g.add(pivot);
- add(new THREE.CylinderGeometry(.8,.9,.45,16),bodyMat,0,0,0,pivot);
- add(new THREE.BoxGeometry(1.35,.55,1.5),bodyMat,0,.24,-.15,pivot);
- const barrel=add(new THREE.CylinderGeometry(.13,.18,2.7,12),mat(0x35434b,.35,.6),0,.35,-1.55,pivot);
- barrel.rotation.x=Math.PI/2;
- const flash=add(new THREE.SphereGeometry(.25,8,8),mat(0xffc04b),0,.35,-2.9,pivot);flash.visible=false;
- g.userData={pivot,flash,bodyMat};
- return g;
+ box(root,c.width*.7,.35,c.length*.55,bodyMat,0,1.25,.05);
+
+ const turret=new THREE.Group();
+ turret.position.set(0,1.45,0);
+ root.add(turret);
+
+ cylinder(turret,.9,.9,.25,trackMat,0,0,0,24);
+ cylinder(turret,.75,.75,.5,bodyMat,0,.28,0,24);
+ box(turret,1.2,.55,1.4,bodyMat,0,.45,.15);
+ box(turret,.5,.3,.55,materials.glass,0,.78,.1);
+
+ // محور لوله و خود لوله: جهت شلیک در محور محلی -Z
+ const gunPivot=new THREE.Group();
+ gunPivot.position.set(0,.55,-.62);
+ turret.add(gunPivot);
+
+ const barrelLength=c.barrel;
+ zCylinder(gunPivot,.17,.19,barrelLength,materials.metal,0,0,-barrelLength/2);
+ zCylinder(gunPivot,.23,.23,.22,trackMat,0,0,-.35);
+ zCylinder(gunPivot,.23,.23,.22,trackMat,0,0,-barrelLength+.12);
+ zCylinder(gunPivot,.13,.13,.07,materials.black,0,0,-barrelLength-.02);
+
+ // جزئیات بدنه
+ for(let i=-1;i<=1;i++){
+  box(root,.12,.15,.25,materials.yellow,i*.45,1.18,-c.length*.3);
+ }
+
+ root.userData={
+  turret,gunPivot,
+  speed:c.speed,
+  hp:c.hp,
+  maxHp:c.hp,
+  type
+ };
+ scene.add(root);
+ return root;
 }
-function maxHp(){return tank().hp+lv('armor')*22}
-function clearWorld(){
- if(world)scene.remove(world);
- world=new THREE.Group();scene.add(world);
- enemies=[];shots=[];particles=[];obstacles=[];
+
+function addTree(x,z){
+ const g=new THREE.Group();
+ cylinder(g,.22,.3,2,mat(0x59402b),0,1,0,8);
+ const leaves=mat(0x294c2b);
+ for(let i=0;i<3;i++){
+  const crown=new THREE.Mesh(new THREE.ConeGeometry(1.2-i*.2,2.1,8),leaves);
+  crown.position.y=2.1+i*.65;
+  crown.castShadow=true;g.add(crown);
+ }
+ g.position.set(x,0,z);scene.add(g);
+ trees.push(g);obstacles.push({x,z,r:1.1});
 }
-function buildMap(){
- const m=map();
- scene.background=new THREE.Color(m.color);
- scene.fog=new THREE.Fog(m.color,90,280);
- const ground=add(new THREE.PlaneGeometry(320,320),mat(m.color),0,-.16,0);
- ground.rotation.x=-Math.PI/2;
- const grid=new THREE.GridHelper(320,64,0x8b8b83,0x666b65);
- grid.position.y=-.14;world.add(grid);
- box(0,1,-160,320,2,2,0x424a50);
- box(0,1,160,320,2,2,0x424a50);
- box(-160,1,0,2,2,320,0x424a50);
- box(160,1,0,2,2,320,0x424a50);
- for(let i=0;i<90;i++){
-  const ox=(Math.random()-.5)*270,oz=(Math.random()-.5)*270;
-  if(Math.hypot(ox,oz)<19)continue;
-  if(mapId==='forest'){
-   cylinder(ox,.9,oz,.25,.4,1.8,0x60452e);
-   add(new THREE.ConeGeometry(1.8,4.5,8),mat(Math.random()<.5?0x285b35:0x397344),ox,3.8,oz);
-   obstacles.push({x:ox,z:oz,r:1.6});
-  }else if(mapId==='city'){
-   const h=4+Math.random()*8;
-   box(ox,h/2,oz,5+Math.random()*3,h,5+Math.random()*3,0x5b6570);
-   obstacles.push({x:ox,z:oz,r:4});
-  }else if(mapId==='base'){
-   box(ox,.8,oz,3,1.6,3,0x7a865f);
-   box(ox,1.65,oz,3.1,.12,3.1,0x39443a);
-   obstacles.push({x:ox,z:oz,r:2.3});
-  }else{
-   const rock=add(new THREE.DodecahedronGeometry(1.5+Math.random()*1.2),mat(0x827a69),ox,.8,oz);
-   rock.scale.set(1.4,.9,1.2);obstacles.push({x:ox,z:oz,r:2.4});
+function addBuilding(x,z,w,d,h){
+ const g=new THREE.Group();
+ const base=box(g,w,h,d,mat(0x727c82),0,h/2,0);
+ for(let y=1;y<h;y+=1.4){
+  for(let xx=-w/2+.5;xx<w/2-.3;xx+=1.1){
+   box(g,.35,.45,.04,materials.glass,xx,y,d/2+.025);
+   box(g,.35,.45,.04,materials.glass,xx,y,-d/2-.025);
   }
  }
- for(let i=0;i<12;i++){
-  const a=i*Math.PI/6,ox=Math.cos(a)*17,oz=Math.sin(a)*17;
-  box(ox,.65,oz,4,1.3,2,0x555e60);
-  obstacles.push({x:ox,z:oz,r:2.3});
+ g.position.set(x,0,z);scene.add(g);
+ obstacles.push({x,z,r:Math.max(w,d)*.55});
+}
+function makeMap(map){
+ const groundMat=map==="desert"?materials.sand:map==="city"?materials.city:materials.grass;
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),groundMat);
+ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+ const road=box(scene,22,.06,150,materials.track,0,.04,0);
+ road.receiveShadow=true;
+
+ if(map==="forest"){
+  for(let i=0;i<90;i++){
+   let x=(Math.random()-.5)*120,z=(Math.random()-.5)*120;
+   if(Math.abs(x)<15)continue;
+   addTree(x,z);
+  }
+ }else if(map==="desert"){
+  for(let i=0;i<35;i++){
+   let x=(Math.random()-.5)*120,z=(Math.random()-.5)*120;
+   if(Math.abs(x)<15)continue;
+   const rock=box(scene,2+Math.random()*3,.7+Math.random()*2,2+Math.random()*3,mat(0x8b7656),x,.6,z);
+   rock.rotation.y=Math.random()*3;
+   obstacles.push({x,z,r:2.2});
+  }
+ }else{
+  for(let i=0;i<30;i++){
+   let x=(Math.random()-.5)*100,z=(Math.random()-.5)*120;
+   if(Math.abs(x)<16)continue;
+   addBuilding(x,z,5+Math.random()*5,5+Math.random()*5,5+Math.random()*12);
+  }
+ }
+ // مرزهای نقشه
+ for(let i=-70;i<=70;i+=10){
+  obstacles.push({x:i,z:-73,r:3},{x:i,z:73,r:3});
+  obstacles.push({x:-73,z:i,r:3},{x:73,z:i,r:3});
  }
 }
-function initRenderer(){
- if(renderer){
-  cancelAnimationFrame(raf);renderer.dispose();renderer.domElement.remove();renderer=null;
- }
- renderer=new THREE.WebGLRenderer({antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
- renderer.setSize(innerWidth,innerHeight);
- renderer.shadowMap.enabled=true;
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.1;
- $('game').innerHTML='';$('game').appendChild(renderer.domElement);
- scene=new THREE.Scene();clock=new THREE.Clock();
- camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
- scene.add(new THREE.HemisphereLight(0xd9e9ff,0x554733,2.0));
- const sun=new THREE.DirectionalLight(0xffe0ad,3);
- sun.position.set(-45,70,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-}
+
 function startGame(){
- try{
-  initRenderer();clearWorld();buildMap();
-  x=0;z=0;angle=0;hp=maxHp();ammo=12;score=0;wave=1;over=false;paused=false;
-  player=makeTank(tank().color);world.add(player);
-  spawnWave();
-  $('menu').style.display='none';$('hud').style.display='block';
-  $('pauseBtn').textContent='⏸ توقف';
-  running=true;clock.start();updateHUD();loop();
-  $('error').textContent='';
- }catch(e){$('error').textContent='خطا در ساخت بازی: '+e.message}
-}
-function spawnWave(){
- spawnLeft=Math.min(4+wave*2,18);spawnTimer=.3;
- show('موج '+wave+' شروع شد!');
-}
-function spawnEnemy(){
- const a=Math.random()*Math.PI*2,d=50+Math.random()*65;
- const ex=Math.cos(a)*d,ez=Math.sin(a)*d;
- const r=Math.random();
- const type=r<.22?'fast':r<.45?'heavy':r<.68?'sniper':'normal';
- const colors={fast:0xb17a44,heavy:0x69575b,sniper:0x575b94,normal:0xa04d45};
- const obj=makeTank(colors[type]);obj.position.set(ex,0,ez);world.add(obj);
- const base={fast:38,heavy:115,sniper:55,normal:65}[type];
- enemies.push({obj,x:ex,z:ez,type,hp:base+wave*12,speed:({fast:6,heavy:2,sniper:2.8,normal:3.5})[type],last:performance.now()+Math.random()*1000,phase:Math.random()*5});
-}
-function shoot(){
- if(!running||paused||over||!player||ammo<=0)return;
- const rate=tank().reload*Math.max(.45,1-lv('reload')*.1)*(player.userData.turretBroken?1.8:1);
- if(performance.now()-lastShot<rate)return;
- lastShot=performance.now();ammo--;
- const dx=aimX-x,dz=aimZ-z,len=Math.hypot(dx,dz)||1;
- const vx=dx/len,vz=dz/len;
- const dmg=(tank().damage+lv('cannon')*9);
- const startX=x+vx*2.7,startZ=z+vz*2.7;
- const obj=add(new THREE.SphereGeometry(.18,10,8),mat(0xffd27a,.25,.2),startX,1.5,startZ);
- shots.push({obj,x:startX,z:startZ,dx:vx,dz:vz,life:3,enemy:false,damage:dmg});
- player.userData.flash.visible=true;
- setTimeout(()=>{if(player?.userData.flash)player.userData.flash.visible=false},65);
- burst(startX,1.5,startZ,0xffb64b,5);
+ clearScene();
+ const map=document.getElementById("mapChoice").value;
+ const type=document.getElementById("tankChoice").value;
+ controlMode=document.getElementById("controlChoice").value;
+ makeMap(map);
+
+ player={
+  mesh:makeTank(type),
+  velocity:new THREE.Vector3(),
+  health:100
+ };
+ player.mesh.position.set(0,0,15);
+ player.mesh.userData.hp=100;
+
+ score=0;ammo=30;health=100;gameLevel=1;
+ for(let i=0;i<6;i++)spawnEnemy();
+ document.getElementById("menu").style.display="none";
+ document.getElementById("hud").style.display="block";
+ document.getElementById("help").style.display="block";
+ running=true;
  updateHUD();
 }
-function enemyShoot(e){
- const dx=x-e.x,dz=z-e.z,len=Math.hypot(dx,dz)||1;
- const obj=add(new THREE.SphereGeometry(.16,8,8),mat(0xff5148,.3),e.x,1.5,e.z);
- shots.push({obj,x:e.x,z:e.z,dx:dx/len,dz:dz/len,life:3,enemy:true,damage:e.type==='heavy'?18:e.type==='sniper'?20:11});
- e.last=performance.now()+({fast:950,heavy:1900,sniper:2200,normal:1500})[e.type];
+
+function spawnEnemy(){
+ const mesh=makeTank("scout",true);
+ const x=(Math.random()-.5)*90;
+ const z=-25-Math.random()*45;
+ mesh.position.set(x,0,z);
+ enemies.push({mesh,hp:65,shoot:Math.random()*2});
 }
-function burst(x,y,z,color,n=15){
- for(let i=0;i<n;i++){
-  const o=add(new THREE.SphereGeometry(.08+Math.random()*.15,6,5),mat(color),x,y,z);
-  particles.push({obj:o,life:.5+Math.random()*.5,vx:(Math.random()-.5)*9,vy:Math.random()*7,vz:(Math.random()-.5)*9});
+
+function updateHUD(){
+ document.getElementById("health").textContent=Math.max(0,Math.round(health));
+ document.getElementById("score").textContent=score;
+ document.getElementById("ammo").textContent=ammo;
+ document.getElementById("level").textContent=gameLevel;
+}
+
+function aimTurret(){
+ if(!player)return;
+ const rect=renderer.domElement.getBoundingClientRect();
+ const mx=(mouse.x/rect.width)*2-1;
+ const my=-(mouse.y/rect.height)*2+1;
+ const ray=new THREE.Raycaster();
+ ray.setFromCamera(new THREE.Vector2(mx,my),camera);
+ const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+ const target=new THREE.Vector3();
+ if(ray.ray.intersectPlane(plane,target)){
+  const p=player.mesh.position;
+  const worldAngle=Math.atan2(target.x-p.x,target.z-p.z);
+  player.mesh.userData.turret.rotation.y=worldAngle-player.mesh.rotation.y;
  }
 }
-function explosion(x,z){
- burst(x,.8,z,0xff6a2f,26);burst(x,1,z,0xffcf5b,13);
- const light=new THREE.PointLight(0xff6b28,6,15);light.position.set(x,2,z);world.add(light);
- setTimeout(()=>world?.remove(light),180);
+
+function fire(owner,isEnemy=false){
+ const now=performance.now();
+ if(now-lastShot<450)return;
+ if(!isEnemy&&ammo<=0)return;
+ lastShot=now;
+ if(!isEnemy)ammo--;
+
+ const gun=owner.userData.gunPivot;
+ gun.updateWorldMatrix(true,false);
+
+ // نقطه خروج گلوله دقیقاً از نوک لوله
+ const muzzle=gun.localToWorld(new THREE.Vector3(0,0,-owner.userData.type==="guardian"?3.55:3.35));
+ const direction=new THREE.Vector3(0,0,-1);
+ direction.applyQuaternion(gun.getWorldQuaternion(new THREE.Quaternion())).normalize();
+
+ const mesh=new THREE.Mesh(
+  new THREE.SphereGeometry(.17,12,12),
+  mat(isEnemy?0xff5533:0xffd65c,.3,.4)
+ );
+ mesh.position.copy(muzzle);
+ scene.add(mesh);
+
+ bullets.push({
+  mesh,velocity:direction.multiplyScalar(42),
+  enemy:isEnemy,life:3
+ });
+ updateHUD();
 }
-function updateParts(){
- $('parts').textContent=player?.userData.trackBroken?'زنجیر خراب':player?.userData.turretBroken?'توپ خراب':'سالم';
+
+function makeExplosion(position){
+ const mesh=new THREE.Mesh(
+  new THREE.SphereGeometry(.5,12,12),
+  new THREE.MeshBasicMaterial({color:0xff8b28,transparent:true,opacity:.9})
+ );
+ mesh.position.copy(position);
+ scene.add(mesh);
+ explosions.push({mesh,time:0});
 }
-function damagePlayer(dmg){
- hp-=dmg;
- if(Math.random()<.16)player.userData.trackBroken=true;
- else if(Math.random()<.18)player.userData.turretBroken=true;
- if(hp<=0){
-  hp=0;over=true;running=false;
-  save.best=Math.max(save.best,wave);persist();
-  show('تانک نابود شد!\nاز منو می‌توانی دوباره شروع کنی');
- }
- updateHUD();updateParts();
-}
-function repairParts(){
- if(!running||paused||over)return;
- const damaged=player.userData.trackBroken||player.userData.turretBroken;
- if(!damaged){show('قطعات سالم هستند');return}
- if(save.coins<25){show('برای تعمیر ۲۵ سکه لازم است');return}
- save.coins-=25;player.userData.trackBroken=false;player.userData.turretBroken=false;
- persist();updateHUD();updateParts();show('قطعات تعمیر شدند');
-}
-function updatePlayer(dt){
- const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
- const r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
- angle+=r*dt*1.9;
- let speed=(tank().speed+lv('engine')*.65)*(player.userData.trackBroken?.48:1);
- if(keys.shift)speed*=1.25;
- x+=Math.sin(angle)*f*speed*dt;z-=Math.cos(angle)*f*speed*dt;
- x=Math.max(-154,Math.min(154,x));z=Math.max(-154,Math.min(154,z));
- for(const o of obstacles){
-  const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz),min=o.r+1.6;
-  if(d<min&&d>.01){x=o.x+dx/d*min;z=o.z+dz/d*min}
- }
- player.position.set(x,0,z);player.rotation.y=angle;
- const target=Math.atan2(-(aimX-x),-(aimZ-z));
- let diff=((target-angle+Math.PI*3)%(Math.PI*2))-Math.PI;
- player.userData.pivot.rotation.y=diff;
- if(fireHeld)shoot();
-}
-function updateEnemies(dt){
- for(const e of [...enemies]){
-  const dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz)||1;
-  e.phase+=dt;
-  if(e.type==='sniper'){
-   if(d>40){e.x+=dx/d*e.speed*dt;e.z+=dz/d*e.speed*dt}
-   else if(d<24){e.x-=dx/d*e.speed*dt;e.z-=dz/d*e.speed*dt}
-   else {e.x+=dz/d*Math.sin(e.phase)*.5*dt;e.z-=dx/d*Math.sin(e.phase)*.5*dt}
-  }else if(d>(e.type==='heavy'?10:13)){
-   e.x+=dx/d*e.speed*dt;e.z+=dz/d*e.speed*dt;
-  }else{
-   e.x+=dz/d*Math.sin(e.phase)*.8*dt;e.z-=dx/d*Math.sin(e.phase)*.8*dt;
-  }
-  e.obj.position.set(e.x,0,e.z);e.obj.rotation.y=Math.atan2(dx,-dz);
-  e.obj.userData.pivot.rotation.y=Math.atan2(-dx,-dz);
-  if(d<90&&performance.now()>e.last)enemyShoot(e);
- }
- if(spawnLeft>0){
-  spawnTimer-=dt;
-  if(spawnTimer<=0){spawnEnemy();spawnLeft--;spawnTimer=Math.max(.4,1.2-wave*.025)}
- }else if(enemies.length===0&&!over){
-  wave++;save.best=Math.max(save.best,wave);persist();spawnWave();
- }
-}
-function updateShots(dt){
- for(const b of [...shots]){
-  b.x+=b.dx*45*dt;b.z+=b.dz*45*dt;b.life-=dt;
-  b.obj.position.set(b.x,1.5,b.z);
-  let hit=false;
-  if(b.enemy){
-   if(Math.hypot(x-b.x,z-b.z)<2.1){damagePlayer(b.damage);explosion(b.x,b.z);hit=true}
-  }else{
-   for(const e of [...enemies]){
-    if(Math.hypot(e.x-b.x,e.z-b.z)<2){
-     e.hp-=b.damage;burst(b.x,1.3,b.z,0xffc26a,5);hit=true;
+
+function updateBullets(dt){
+ for(let i=bullets.length-1;i>=0;i--){
+  const b=bullets[i];
+  b.mesh.position.addScaledVector(b.velocity,dt);
+  b.life-=dt;
+  let remove=b.life<=0;
+
+  if(!b.enemy&&remove===false){
+   for(let j=enemies.length-1;j>=0;j--){
+    const e=enemies[j];
+    if(b.mesh.position.distanceTo(e.mesh.position.clone().add(new THREE.Vector3(0,1,0)))<1.8){
+     e.hp-=35;remove=true;
+     makeExplosion(b.mesh.position);
      if(e.hp<=0){
-      explosion(e.x,e.z);world.remove(e.obj);enemies=enemies.filter(q=>q!==e);
-      score+=100;save.coins+=8+Math.floor(wave*1.5);persist();
+      makeExplosion(e.mesh.position.clone().add(new THREE.Vector3(0,1,0)));
+      scene.remove(e.mesh);enemies.splice(j,1);score+=100;
+      if(enemies.length<6)spawnEnemy();
      }
      break;
     }
    }
+  }else if(b.enemy&&player){
+   if(b.mesh.position.distanceTo(player.mesh.position.clone().add(new THREE.Vector3(0,1,0)))<1.8){
+    health-=8;remove=true;
+   }
   }
-  if(hit||b.life<=0||Math.abs(b.x)>170||Math.abs(b.z)>170){
-   world.remove(b.obj);shots=shots.filter(q=>q!==b);
+  if(remove){scene.remove(b.mesh);bullets.splice(i,1);}
+ }
+ for(let i=explosions.length-1;i>=0;i--){
+  const e=explosions[i];e.time+=dt;
+  e.mesh.scale.setScalar(1+e.time*3);
+  e.mesh.material.opacity=Math.max(0,1-e.time);
+  if(e.time>0.5){scene.remove(e.mesh);explosions.splice(i,1);}
+ }
+}
+
+function updatePlayer(dt){
+ if(!player)return;
+ const m=player.mesh;
+ const speed=m.userData.speed*(keys.shift?1.6:1);
+ let move=0,turn=0;
+ if(keys.w)move=1;
+ if(keys.s)move=-.65;
+ if(keys.a)turn=1;
+ if(keys.d)turn=-1;
+
+ if(controlMode==="tank"){
+  m.rotation.y+=turn*dt*1.7;
+  const forward=new THREE.Vector3(Math.sin(m.rotation.y),0,Math.cos(m.rotation.y));
+  m.position.addScaledVector(forward,move*speed*dt);
+ }else{
+  if(move!==0)m.position.add(new THREE.Vector3(Math.sin(m.rotation.y),0,Math.cos(m.rotation.y)).multiplyScalar(move*speed*dt));
+  if(move!==0)m.rotation.y+=turn*dt*1.5;
+ }
+ m.position.x=THREE.MathUtils.clamp(m.position.x,-70,70);
+ m.position.z=THREE.MathUtils.clamp(m.position.z,-70,70);
+
+ for(const o of obstacles){
+  const dx=m.position.x-o.x,dz=m.position.z-o.z;
+  const dist=Math.hypot(dx,dz);
+  if(dist<o.r+1.5){
+   const angle=Math.atan2(dz,dx);
+   m.position.x=o.x+Math.cos(angle)*(o.r+1.5);
+   m.position.z=o.z+Math.sin(angle)*(o.r+1.5);
   }
  }
 }
-function updateParticles(dt){
- for(const p of [...particles]){
-  p.life-=dt;p.obj.position.x+=p.vx*dt;p.obj.position.y+=p.vy*dt;p.obj.position.z+=p.vz*dt;
-  p.vy-=8*dt;p.obj.scale.multiplyScalar(Math.max(.01,1-dt*1.5));
-  if(p.life<=0){world.remove(p.obj);particles=particles.filter(q=>q!==p)}
+
+function updateEnemies(dt){
+ if(!player)return;
+ for(const e of enemies){
+  const m=e.mesh;
+  const dx=player.mesh.position.x-m.position.x;
+  const dz=player.mesh.position.z-m.position.z;
+  const dist=Math.hypot(dx,dz);
+  const angle=Math.atan2(dx,dz);
+  m.rotation.y=angle;
+  if(dist>13){
+   m.position.x+=Math.sin(angle)*3*dt;
+   m.position.z+=Math.cos(angle)*3*dt;
+  }
+  e.shoot-=dt;
+  if(e.shoot<=0&&dist<55){
+   fire(m,true);e.shoot=2.3+Math.random()*1.5;
+  }
  }
 }
+
 function updateCamera(dt){
- const desired=new THREE.Vector3(x-Math.sin(angle)*10,7.5,z+Math.cos(angle)*10);
- camera.position.lerp(desired,Math.min(1,dt*4));camera.lookAt(x,1,z);
+ if(!player)return;
+ const p=player.mesh.position;
+ const desired=new THREE.Vector3(
+  p.x-Math.sin(player.mesh.rotation.y+cameraAngle)*cameraDistance,
+  6.5,
+  p.z-Math.cos(player.mesh.rotation.y+cameraAngle)*cameraDistance
+ );
+ camera.position.lerp(desired,Math.min(1,dt*4));
+ camera.lookAt(p.x,p.y+1.2,p.z);
 }
-function updateHUD(){
- $('tankLabel').textContent=tank().name;$('wave').textContent=wave;
- $('score').textContent=score;$('hp').textContent=Math.ceil(hp);
- $('healthbar').style.width=Math.max(0,hp/maxHp()*100)+'%';
- $('ammo').textContent=ammo;$('coins').textContent=save.coins;
-}
-function drawMap(){
- ctx.clearRect(0,0,135,135);ctx.fillStyle='#24392e';ctx.fillRect(0,0,135,135);
- const px=a=>(a+160)/320*135;
- ctx.fillStyle='#b3b6a4';
- for(const o of obstacles)ctx.fillRect(px(o.x)-1.5,px(o.z)-1.5,3,3);
- ctx.fillStyle='#ff5e55';
- for(const e of enemies){ctx.beginPath();ctx.arc(px(e.x),px(e.z),3,0,7);ctx.fill()}
- ctx.fillStyle='#62ffc0';ctx.beginPath();ctx.arc(px(x),px(z),4,0,7);ctx.fill();
-}
-function loop(){
- if(!renderer)return;
- raf=requestAnimationFrame(loop);
- if(running&&!paused&&!over){
-  const dt=Math.min(clock.getDelta(),.04);
-  updatePlayer(dt);updateEnemies(dt);updateShots(dt);updateParticles(dt);
-  updateCamera(dt);drawMap();updateHUD();
- }else{clock.getDelta()}
+
+let mouse={x:innerWidth/2,y:innerHeight/2};
+renderer.domElement.addEventListener("pointermove",e=>{
+ const r=renderer.domElement.getBoundingClientRect();
+ mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;
+ if(rightDrag){cameraAngle+=(e.clientX-lastMouseX)*.008;lastMouseX=e.clientX;}
+});
+let rightDrag=false,lastMouseX=0;
+renderer.domElement.addEventListener("pointerdown",e=>{
+ if(e.button===2){rightDrag=true;lastMouseX=e.clientX;}
+ else if(e.button===0&&running)fire(player.mesh,false);
+});
+window.addEventListener("pointerup",()=>rightDrag=false);
+renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
+
+window.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key.toLowerCase()==="r")ammo=30;
+});
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+document.querySelectorAll("[data-key]").forEach(btn=>{
+ const k=btn.dataset.key;
+ btn.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});
+ btn.addEventListener("pointerup",()=>keys[k]=false);
+ btn.addEventListener("pointerleave",()=>keys[k]=false);
+});
+document.getElementById("mobileFire").addEventListener("pointerdown",()=>{
+ if(running)fire(player.mesh,false);
+});
+
+document.getElementById("start").onclick=startGame;
+document.getElementById("back").onclick=()=>{
+ running=false;
+ document.getElementById("menu").style.display="flex";
+ document.getElementById("hud").style.display="none";
+ document.getElementById("help").style.display="none";
+};
+
+let previous=performance.now();
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-previous)/1000,.04);
+ previous=now;
+ if(running&&player){
+  updatePlayer(dt);
+  aimTurret();
+  updateEnemies(dt);
+  updateBullets(dt);
+  updateCamera(dt);
+  updateHUD();
+  if(health<=0){
+   running=false;
+   alert("تانک شما نابود شد! امتیاز: "+score);
+   document.getElementById("menu").style.display="flex";
+   document.getElementById("hud").style.display="none";
+  }
+  if(score>=500*gameLevel)gameLevel++;
+ }
  renderer.render(scene,camera);
 }
-document.addEventListener('keydown',e=>{
- const k=e.key.toLowerCase();keys[k]=true;
- if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
- if(k===' '){shoot()}
- if(k==='r'){ammo=12;updateHUD();show('مهمات پر شد')}
- if(k==='e')repairParts();
- if(k==='escape'&&renderer&&$('menu').style.display==='none')$('menuBtn').click();
+requestAnimationFrame(animate);
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
-document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.addEventListener('mousedown',e=>{if(e.button===0){fireHeld=true;shoot()}});
-document.addEventListener('mouseup',e=>{if(e.button===0)fireHeld=false});
-$('mobileFire').addEventListener('touchstart',e=>{e.preventDefault();fireHeld=true;shoot()},{passive:false});
-$('mobileFire').addEventListener('touchend',()=>fireHeld=false);
-document.querySelectorAll('[data-key]').forEach(b=>{
- const k=b.dataset.key;
- b.addEventListener('touchstart',e=>{e.preventDefault();keys[k]=true},{passive:false});
- b.addEventListener('touchend',e=>{e.preventDefault();keys[k]=false},{passive:false});
- b.addEventListener('touchcancel',()=>keys[k]=false);
-});
-$('game').addEventListener('mousemove',e=>{
- if(!camera||!renderer)return;
- const r=renderer.domElement.getBoundingClientRect();
- const mouse=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
- const ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);
- const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),p=new THREE.Vector3();
- if(ray.ray.intersectPlane(plane,p)){aimX=p.x;aimZ=p.z}
-});
-window.addEventListener('resize',()=>{
- if(renderer&&camera){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-});
-renderMenu();updateMoney();
-}
 </script>
 </body>
 </html>
