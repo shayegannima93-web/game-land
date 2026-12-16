@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZENO F1 V50 ONLINE 20 PLAYERS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#080d13;color:white;font-family:Tahoma,Arial}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:#07111dcc;border:1px solid #ffffff30;border-radius:12px;padding:12px}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px}
+#speed{font-size:29px;font-weight:bold;color:#ff3939}
+button,select{font-family:Tahoma;background:#26384c;color:white;border:0;border-radius:9px;padding:12px;cursor:pointer}
+#camera,#pause,#mainMenuBtn{position:fixed;top:100px;pointer-events:auto}
+#camera{right:12px}
+#pause{left:12px}
+#mainMenuBtn{left:104px;background:#8e252b;font-weight:bold}
+#pitEntryBtn{position:fixed;top:100px;right:125px;pointer-events:auto;background:#b87916;font-weight:bold}
+@media(max-width:700px){#mainMenuBtn{top:88px;left:92px;padding:10px 9px;font-size:11px}#pitEntryBtn{top:88px;right:112px;padding:9px;font-size:11px}}
+#menu{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 12%,#263d52 0%,#101b29 48%,#05090e 100%);display:flex;align-items:center;justify-content:center;z-index:5}
+#menuBox{width:min(440px,94vw);max-height:94vh;overflow:auto;padding:22px;background:linear-gradient(155deg,#17283aee,#0a111bee);border:1px solid #e2b65b66;border-radius:20px;text-align:center;box-shadow:0 24px 70px #000b, inset 0 1px #ffffff18}
+h1{font-size:32px;color:#ef3434;letter-spacing:3px;margin:5px}
+p{color:#bdc9d7;font-size:12px;line-height:2}
+.setting{text-align:right;margin:10px 0;font-size:13px}
+select{width:100%;margin-top:6px}
+#start{width:100%;background:#e83232;font-size:18px;margin-top:12px}#start:disabled{background:#59616b;color:#d5dbe2;cursor:wait}
+#countdown{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:90px;font-weight:bold;text-shadow:0 0 30px red;pointer-events:none}
+.startLamp{display:block;width:25px;height:25px;border-radius:50%;background:#292d33;border:2px solid #777;box-shadow:inset 0 0 7px #000}
+.startLamp.on{background:#f01820;box-shadow:0 0 17px #f01820}
+#raceData{position:fixed;top:112px;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none;white-space:nowrap;font-size:12px}
+#raceData span{background:#07111ddd;border:1px solid #ffffff30;border-radius:8px;padding:7px 9px}
+#statusFlag{position:fixed;top:112px;right:14px;background:#07111ddd;border:1px solid #ffffff30;border-radius:8px;padding:8px 11px;font-size:12px;pointer-events:none}
+#pit{position:fixed;bottom:18px;right:14px;z-index:3;pointer-events:auto;background:#b87916}
+#mapPanel{position:fixed;right:12px;top:158px;width:210px;padding:8px;background:#07111ddd;border:1px solid #ffffff35;border-radius:12px;z-index:2;pointer-events:none}
+#mapTitle{text-align:center;font-size:11px;color:#e8bd62;margin-bottom:4px}
+#trackMap{width:100%;height:auto;display:block}
+#mapLegend{text-align:center;font-size:9px;color:#b9c6d3;margin-top:3px}
+#gearControls{position:fixed;left:12px;top:155px;display:flex;align-items:center;gap:6px;z-index:3;pointer-events:auto;background:#07111ddd;padding:5px;border-radius:10px;border:1px solid #ffffff30}
+#gearControls button{padding:7px 12px;background:#34495e;font-size:17px}
+#gearModeLabel{font-size:10px;min-width:42px;text-align:center}
+#damagePanel{position:fixed;left:12px;top:205px;width:190px;z-index:2;pointer-events:none;background:#07111ddd;border:1px solid #ffffff35;border-radius:10px;padding:9px;font-size:11px;line-height:1.9}#damagePanel b{color:#f4c45d}#pitProgress{position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);z-index:4;display:none;width:min(340px,86vw);padding:18px;background:#07111df2;border:1px solid #f2b632;border-radius:14px;text-align:center;box-shadow:0 10px 40px #0009}
+#pitBar{height:9px;background:#34404d;border-radius:9px;overflow:hidden;margin-top:12px}
+#pitFill{height:100%;width:0;background:linear-gradient(90deg,#e8a51d,#ffe28a);transition:width .1s linear}
+#message{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-size:12px;background:#0009;padding:9px 15px;border-radius:10px;white-space:nowrap}
+#mobile{position:fixed;bottom:20px;left:0;right:0;display:none;justify-content:space-between;padding:0 20px;pointer-events:none}
+.pad{display:flex;gap:9px;pointer-events:auto}
+.pad button{width:62px;height:62px;font-size:23px;background:#14283ccc;border:1px solid #ffffff55;touch-action:none}
+@media(max-width:700px){
+ #mobile{display:flex}
+ #message{bottom:95px}
+ #speed{font-size:23px}
+ #camera,#pause{top:88px}
+ #raceData{font-size:10px!important;gap:5px!important}
+ #pit{bottom:165px;right:12px}
+ #mapPanel{top:155px;right:8px;width:132px;padding:5px}
+ #mapTitle{font-size:9px}#mapLegend{font-size:7px}
+ #gearControls{top:155px;left:8px;gap:3px}
+ #damagePanel{top:245px;left:8px;width:132px;font-size:9px;padding:6px}
+ #gearControls button{padding:6px 9px}
+}
+
+#pitGarage{position:fixed;inset:0;z-index:20;display:none;overflow:auto;background:radial-gradient(ellipse at 50% 20%,#26394b 0%,#101923 48%,#070b10 100%);padding:clamp(14px,3vw,34px);}
+#pitGarage .garageWrap{max-width:980px;margin:0 auto}
+#pitGarage .garageHeader{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #ffffff30;padding-bottom:14px}
+#pitGarage h2{margin:0;color:#f4bd45;font-size:clamp(23px,4vw,36px);letter-spacing:2px}
+#pitGarage .garageGrid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:18px}
+#pitGarage .garageCard{background:#07111ddd;border:1px solid #ffffff30;border-radius:15px;padding:17px}
+#pitGarage .garageCard h3{margin:0 0 12px;color:#f1c15e}
+#pitGarage select{background:#26384c;color:#fff;width:100%;margin:8px 0 14px;padding:12px;border-radius:8px}
+#pitGarage label{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff16;font-size:14px}
+#pitGarage input{width:18px;height:18px;accent-color:#e4a82b}
+#pitGarage .garageCar{height:170px;border-radius:12px;background:linear-gradient(145deg,#172636,#080c12);display:flex;align-items:center;justify-content:center;font-size:78px;border:1px solid #ffffff20}
+#pitGarage .garageStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#pitGarage .garageStats span{background:#152333;padding:10px;border-radius:8px;font-size:12px}
+#pitGarage .garageActions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+#pitGarage .garageActions button{flex:1;min-width:145px;background:#b87916;font-weight:bold}
+#pitGarage #pitConfirm{background:#d52c32}
+#pitGarage .hint{color:#b9c6d3;font-size:12px;line-height:1.9}
+@media(max-width:680px){#pitGarage .garageGrid{grid-template-columns:1fr}#pitGarage .garageCar{height:110px;font-size:55px}}
+
+
+#onlinePanel{margin:14px 0;padding:13px;text-align:right;background:#07111ddd;border:1px solid #e2b65b66;border-radius:12px}
+#onlinePanel h3{margin:0 0 9px;color:#f2c15b;font-size:16px}
+#onlinePanel input{width:100%;margin:5px 0 9px;padding:11px;border:1px solid #ffffff30;border-radius:8px;background:#17283a;color:#fff;font-family:Tahoma}
+#onlinePanel .onlineActions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#onlinePanel button{padding:10px;font-size:12px;background:#27506c}
+#onlinePanel #onlineStartBtn{grid-column:1/-1;background:#b72b32;font-weight:bold}
+#onlineStatus{font-size:11px;line-height:1.8;color:#f2c15b;margin-top:8px;white-space:pre-wrap}
+
+</style>
+ <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+
+<div id="menu">
+ <div id="menuBox">
+  <h1>ZENO F1</h1>
+  <div style="color:#8fa4b9">RACING SIMULATOR · V50 ONLINE 20 PLAYERS</div>
+  <p>گاراژ قابل شخصی‌سازی، هفت پیست بازطراحی‌شده با مسیرهای متمایز، جدول‌ها و محدوده‌های ایمنی</p>
+
+  <div class="setting">رنگ ماشین
+   <select id="carColor">
+    <option value="#d71920">قرمز</option>
+    <option value="#1677e8">آبی</option>
+    <option value="#eeeeee">سفید</option>
+    <option value="#171717">مشکی</option>
+    <option value="#e6b52b">طلایی</option>
+   </select>
+  </div>
+
+  <div class="setting">رنگ کابین و جزئیات
+   <select id="cockpitColor"><option value="#172c3d">آبی تیره</option><option value="#251313">قرمز تیره</option><option value="#171717">مشکی</option><option value="#e6b52b">طلایی</option></select>
+  </div>
+  <div class="setting">پیست مسابقه
+   <select id="trackChoice"><option value="monza">مونزا (الهام از پیست واقعی)</option><option value="silverstone">سیلورستون (الهام از پیست واقعی)</option><option value="monaco">موناکو</option><option value="spa">اسپا-فرانکورشان</option><option value="suzuka">سوزوکا</option><option value="bahrain">بحرین</option><option value="interlagos">اینترلگوس</option></select>
+  </div>
+  <div class="setting">رنگ رینگ چرخ
+   <select id="rimColor"><option value="#c7cdd3">نقره‌ای</option><option value="#15191e">مشکی</option><option value="#e6b52b">طلایی</option><option value="#d71920">قرمز</option><option value="#1677e8">آبی</option></select>
+  </div>
+  <div class="setting">ارتقای موتور
+   <select id="engineUpgrade"><option value="0">استاندارد · سطح ۰</option><option value="1">مرحله ۱</option><option value="2">مرحله ۲</option><option value="3">مرحله ۳</option></select>
+  </div>
+  <div class="setting">ارتقای آیرودینامیک و فرمان
+   <select id="aeroUpgrade"><option value="0">استاندارد · سطح ۰</option><option value="1">مرحله ۱</option><option value="2">مرحله ۲</option><option value="3">مرحله ۳</option></select>
+  </div>
+  <div class="setting">ارتقای ترمز
+   <select id="brakeUpgrade"><option value="0">استاندارد · سطح ۰</option><option value="1">مرحله ۱</option><option value="2">مرحله ۲</option><option value="3">مرحله ۳</option></select>
+  </div>
+  <div class="setting">نوع گیربکس
+   <select id="gearMode"><option value="auto" selected>اتوماتیک</option><option value="manual">دستی</option></select>
+  </div>
+  <div class="setting">دوربین
+   <select id="cameraMode">
+    <option value="chase">تعقیبی</option>
+    <option value="cockpit">کابین</option>
+   </select>
+  </div>
+
+  <div class="setting">تعداد دور
+   <select id="laps">
+    <option value="3">۳ دور</option>
+    <option value="5">۵ دور</option>
+    <option value="10">۱۰ دور</option>
+   </select>
+  </div>
+
+  <div class="setting">تعداد رقیب
+   <select id="opponents">
+    <option value="0">بدون رقیب</option>
+    <option value="3">۳ رقیب</option>
+    <option value="5" selected>۵ رقیب</option>
+    <option value="8">۸ رقیب</option>
+    <option value="12">۱۲ رقیب</option>
+    <option value="16">۱۶ رقیب</option>
+    <option value="19">۱۹ رقیب</option>
+   </select>
+  </div>
+
+  <div class="setting">نوع لاستیک شروع مسابقه
+   <select id="tyreCompound"><option value="soft">نرم (چسبندگی زیاد، عمر کم)</option><option value="medium" selected>متوسط (متعادل)</option><option value="hard">سخت (عمر بیشتر)</option></select>
+  </div>
+  <div class="setting">سختی رقیب‌ها
+   <select id="difficulty">
+    <option value="0.78">آسان</option>
+    <option value="1" selected>متوسط</option>
+    <option value="1.17">سخت</option>
+   </select>
+  </div>
+
+  <section id="onlinePanel">
+   <h3>مسابقه آنلاین دوستانه · حداکثر ۲۰ بازیکن</h3>
+   <label for="onlineName" style="font-size:12px">نام راننده</label>
+   <input id="onlineName" maxlength="16" value="ZENO Driver" placeholder="نام راننده">
+   <label for="onlineServer" style="font-size:12px">آدرس سرور آنلاین</label>
+   <input id="onlineServer" value="http://localhost:3000" placeholder="آدرس سرور">
+   <div class="onlineActions">
+    <button id="onlineConnectBtn" type="button">اتصال به سرور</button>
+    <button id="onlineCreateBtn" type="button">ساخت اتاق</button>
+    <input id="onlineRoomCode" maxlength="8" placeholder="کد اتاق برای ورود">
+    <button id="onlineJoinBtn" type="button">ورود به اتاق</button>
+    <button id="onlineStartBtn" type="button" disabled>شروع مسابقه توسط میزبان</button>
+   </div>
+   <div id="onlineStatus">ابتدا سرور را اجرا کن، سپس اتصال را بزن. برای دوستان از شهرهای دیگر باید آدرس سرور عمومی وارد شود.</div>
+  </section>
+  <button id="start">شروع مسابقه</button>
+  <p>W گاز | S ترمز | A/D فرمان تدریجی<br>Q/E دنده دستی | C دوربین | پیت‌لاین مستقل؛ ورود دستی با دکمه ورود به پیت</p>
+ </div>
+</div>
+
+<div id="hud">
+ <div id="top">
+  <div class="panel">
+   <div style="font-size:11px;color:#aab8c7">سرعت</div>
+   <div id="speed"><span id="speedNum">0</span> <small style="font-size:12px">KM/H</small></div>
+  </div>
+  <div class="panel" style="text-align:center">
+   رتبه: <span id="position">1/1</span>
+   <div style="margin-top:7px">دور <span id="lapNum">1</span>/<span id="lapTotal">3</span></div>
+   <div id="raceTime" style="margin-top:7px">00:00.000</div>
+  </div>
+ </div>
+ <button id="camera">دوربین: تعقیبی</button>
+ <button id="pause">توقف</button>
+ <button id="mainMenuBtn" title="بازگشت به منوی اصلی">منوی اصلی</button>
+ <button id="pitEntryBtn" title="ورود دستی به پیت‌لاین">ورود به پیت</button>
+ <div id="countdown"></div>
+ <div id="startLights" style="position:fixed;top:18%;left:50%;transform:translateX(-50%);display:none;gap:9px;padding:12px 18px;background:#080b10eF;border:2px solid #68717b;border-radius:14px;z-index:4;pointer-events:none">
+  <i class="startLamp"></i><i class="startLamp"></i><i class="startLamp"></i><i class="startLamp"></i><i class="startLamp"></i>
+ </div>
+ <div id="raceData"><span>سوخت: <b id="fuelNum">100%</b></span><span>لاستیک: <b id="tyreNum">100%</b></span><span>آسیب: <b id="damageNum">0%</b></span><span>دنده: <b id="gearNum">N</b> · RPM: <b id="rpmNum">900</b></span></div>
+ <div id="statusFlag">پرچم: سبز</div>
+  <div id="damagePanel"><b>وضعیت قطعات</b><div>بال جلو: <span id="frontWingHealth">100%</span></div><div>بال عقب: <span id="rearWingHealth">100%</span></div><div>تعلیق: <span id="suspensionHealth">100%</span></div><div>بدنه: <span id="bodyHealth">100%</span></div></div>
+ <div id="mapPanel"><div id="mapTitle">نقشه پیست ZENO</div><canvas id="trackMap" width="260" height="190"></canvas><div id="mapLegend">● شما　● رقبا　━ مسیر پیت</div></div>
+ <div id="gearControls"><button id="gearDown">−</button><span id="gearModeLabel">AUTO</span><button id="gearUp">+</button></div><div id="message">WASD برای رانندگی · C دوربین · پیت‌لاین مستقل؛ ورود دستی با دکمه ورود به پیت</div>
+</div>
+
+
+
+<div id="pitGarage" aria-hidden="true">
+ <div class="garageWrap">
+  <div class="garageHeader"><div><div style="font-size:11px;color:#b8c5d2;letter-spacing:3px">ZENO MOTORSPORT</div><h2>🏁 PIT GARAGE</h2><div class="hint">محیط مستقل سرویس و آماده‌سازی ماشین</div></div><div style="text-align:left;color:#f1c15e;font-weight:bold">V48<br><small style="color:#b9c6d3">MANUAL PIT ENTRY</small></div></div>
+  <div class="garageGrid">
+   <section class="garageCard"><h3>تنظیمات سرویس</h3>
+    <label for="pitTyre">نوع لاستیک جدید</label><select id="pitTyre"><option value="soft">نرم – چسبندگی بالا</option><option value="medium" selected>متوسط – متعادل</option><option value="hard">سخت – دوام بیشتر</option></select>
+    <label><input id="pitRepair" type="checkbox" checked> تعمیر کامل بال‌ها، تعلیق و بدنه</label>
+    <label><input id="pitRefuel" type="checkbox" checked> سوخت‌گیری تا ۱۰۰٪</label>
+    <label><input id="pitTyreChange" type="checkbox" checked> تعویض لاستیک‌ها</label>
+    <p class="hint">زمان سرویس بر اساس کارهای انتخاب‌شده محاسبه می‌شود. پس از تأیید، ماشین در جایگاه می‌ماند تا کار خدمه تمام شود.</p>
+   </section>
+   <section class="garageCard"><h3>جایگاه ZENO PIT</h3><div class="garageCar">🏎️</div>
+    <div class="garageStats"><span>سوخت فعلی: <b id="garageFuel">100%</b></span><span>سلامت لاستیک: <b id="garageTyre">100%</b></span><span>آسیب کلی: <b id="garageDamage">0%</b></span><span>وضعیت: <b>متوقف در جایگاه</b></span></div>
+    <div id="garageServiceStatus" class="hint" style="margin-top:12px">ماشین آماده دریافت سرویس است.</div>
+   </section>
+  </div>
+  <div class="garageActions"><button id="pitConfirm">تأیید سرویس و شروع تعمیرات</button><button id="pitLeave" style="background:#34495e">بازگشت به مسابقه بدون سرویس</button></div>
+  <div id="garageProgress" style="display:none;margin-top:15px" class="garageCard"><b id="garageJob">خدمه در حال آماده‌سازی...</b><div id="pitBar"><div id="pitFill"></div></div><div id="pitSeconds" style="margin-top:8px;color:#f5c45d">۰ ثانیه</div></div>
+ </div>
+</div>
+
+<div id="mobile">
+ <div class="pad">
+  <button id="left">◀</button>
+  <button id="right">▶</button>
+ </div>
+ <div class="pad">
+  <button id="brake">▼</button>
+  <button id="gas">▲</button>
+ </div>
+</div>
+
+<script>
+(function(){
+function showGameError(error){
+ const msg=error && (error.stack || error.message) ? (error.stack || error.message) : String(error);
+ const box=document.getElementById("gameError") || document.createElement("div");
+ box.id="gameError";
+ box.style.cssText="position:fixed;z-index:9999;left:10px;right:10px;bottom:65px;max-height:34vh;overflow:auto;background:#421515;color:#fff;border:1px solid #ff6b6b;border-radius:10px;padding:12px;font:12px/1.7 monospace;direction:ltr;white-space:pre-wrap";
+ box.textContent="GAME ERROR: "+msg;
+ if(!box.parentNode)document.body.appendChild(box);
+ const m=document.getElementById("message");if(m)m.textContent="خطای اجرای بازی؛ جزئیات خطا پایین صفحه نمایش داده شده است.";
+ console.error(error);
+}
+window.addEventListener("error",e=>showGameError(e.error || e.message));
+window.addEventListener("unhandledrejection",e=>showGameError(e.reason));
+const startButton=document.getElementById("start");
+if(startButton){startButton.disabled=true;startButton.textContent="در حال بارگذاری بازی...";}
+const sources=[
+ "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js",
+ "https://unpkg.com/three@0.160.0/build/three.min.js"
+];
+
+function loadThree(i){
+ if(window.THREE){try{init()}catch(error){showGameError(error)}return}
+ if(i>=sources.length){
+  document.getElementById("message").textContent="خطا در بارگذاری Three.js؛ اینترنت را بررسی کن.";
+  return;
+ }
+ const s=document.createElement("script");
+ s.src=sources[i];
+ s.onload=()=>window.THREE?(function(){try{init()}catch(error){showGameError(error)}})():loadThree(i+1);
+ s.onerror=()=>loadThree(i+1);
+ document.head.appendChild(s);
+}
+loadThree(0);
+
+function init(){
+const THREE=window.THREE;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8bb7d5);
+scene.fog=new THREE.Fog(0x8bb7d5,130,390);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1000);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xd9edff,0x48513d,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-70,110,40);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-150;sun.shadow.camera.right=150;sun.shadow.camera.top=150;sun.shadow.camera.bottom=-150;
+sun.shadow.bias=-0.00018;
+scene.add(sun);
+
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x477b39),asphalt=mat(0x34383d);
+const white=mat(0xffffff),red=mat(0xd51d25),yellow=mat(0xffd21f);
+const dark=mat(0x11151a),rubber=mat(0x08090b);
+
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),grass);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.13;
+ground.receiveShadow=true;
+scene.add(ground);
+
+// هفت چیدمان مسابقه‌ای الهام‌گرفته از پیست‌های مشهور؛ هندسه‌ها برای بازی ساده‌سازی شده‌اند.
+const trackChoice=localStorage.getItem("zenoTrack")||"monza";
+const layouts={
+ monza:[[-118,-76],[-92,-84],[-45,-86],[10,-85],[70,-84],[108,-80],[119,-66],[119,-34],[115,-8],[111,20],[105,51],[92,73],[67,82],[34,83],[-12,82],[-58,79],[-96,73],[-117,58],[-121,37],[-116,18],[-101,6],[-73,2],[-46,8],[-29,19],[-37,36],[-66,40],[-91,34],[-111,22],[-119,-5]],
+ silverstone:[[-112,-82],[-91,-104],[-61,-112],[-31,-106],[-8,-88],[8,-65],[35,-54],[63,-57],[88,-72],[111,-69],[121,-49],[111,-28],[91,-16],[70,-22],[54,-7],[61,15],[86,27],[108,43],[111,65],[95,83],[68,91],[42,82],[23,62],[2,50],[-22,55],[-45,72],[-70,83],[-94,75],[-110,55],[-111,32],[-93,14],[-75,-1],[-82,-23],[-104,-37],[-119,-56]],
+ monaco:[[-86,-70],[-58,-85],[-24,-88],[12,-80],[43,-61],[62,-39],[68,-17],[59,-1],[40,8],[21,2],[9,-11],[20,-25],[43,-27],[59,-15],[69,5],[64,27],[49,45],[28,59],[4,66],[-18,61],[-34,45],[-49,39],[-65,49],[-84,42],[-92,24],[-79,6],[-61,-6],[-65,-25],[-83,-39],[-96,-55]],
+ spa:[[-118,-80],[-88,-101],[-53,-108],[-25,-94],[-8,-67],[4,-42],[28,-26],[55,-11],[82,7],[106,29],[117,55],[108,79],[82,96],[51,99],[22,87],[-3,68],[-29,52],[-56,41],[-84,28],[-107,8],[-119,-17],[-107,-40],[-82,-50],[-59,-42],[-42,-22],[-25,-4],[-8,-17],[-18,-43],[-42,-63],[-77,-72]],
+ suzuka:[[-112,-72],[-87,-97],[-54,-108],[-20,-103],[8,-84],[32,-58],[59,-45],[86,-47],[109,-31],[116,-7],[102,13],[79,23],[56,14],[37,1],[18,10],[4,31],[15,53],[34,72],[35,94],[16,108],[-10,105],[-29,88],[-41,64],[-60,51],[-82,56],[-104,43],[-112,20],[-99,-1],[-80,-14],[-78,-34],[-97,-49]],
+ bahrain:[[-116,-77],[-84,-96],[-47,-99],[-10,-88],[25,-73],[62,-57],[91,-37],[112,-12],[117,14],[105,35],[83,45],[62,33],[46,15],[28,24],[38,48],[58,69],[54,91],[31,105],[2,103],[-23,87],[-46,67],[-70,78],[-96,70],[-116,49],[-119,23],[-102,2],[-83,-15],[-94,-38],[-116,-54]],
+ interlagos:[[-108,-75],[-77,-96],[-42,-99],[-9,-85],[20,-65],[48,-43],[74,-19],[95,7],[104,34],[91,56],[67,71],[41,76],[18,63],[-1,46],[-23,35],[-45,40],[-66,55],[-88,51],[-105,34],[-108,13],[-91,-3],[-69,-12],[-49,-5],[-31,10],[-12,19],[4,9],[3,-12],[-15,-31],[-42,-48],[-74,-61]]
+};
+const trackNames={monza:"MONZA",silverstone:"SILVERSTONE",monaco:"MONACO",spa:"SPA-FRANCORCHAMPS",suzuka:"SUZUKA",bahrain:"BAHRAIN",interlagos:"INTERLAGOS"};
+const points=(layouts[trackChoice]||layouts.monza).map(([x,z])=>new THREE.Vector3(x,0,z));
+const curve=new THREE.CatmullRomCurve3(points,true,"catmullrom",.45);
+const samples=500,trackWidth=17;
+const centers=[];
+for(let i=0;i<samples;i++)centers.push(curve.getPointAt(i/samples));
+
+function ribbon(offset,width,y,material){
+ const verts=[],indices=[];
+ for(let i=0;i<samples;i++){
+  const p=curve.getPointAt(i/samples);
+  const tan=curve.getTangentAt(i/samples).normalize();
+  const side=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+  const a=p.clone().addScaledVector(side,offset-width/2);
+  const b=p.clone().addScaledVector(side,offset+width/2);
+  a.y=y;b.y=y;
+  verts.push(a.x,a.y,a.z,b.x,b.y,b.z);
+ }
+ for(let i=0;i<samples;i++){
+  const n=(i+1)%samples;
+  indices.push(i*2,n*2,i*2+1,i*2+1,n*2,n*2+1);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,material);
+ mesh.receiveShadow=true;scene.add(mesh);
+}
+ribbon(0,trackWidth,.02,asphalt);
+// نوارهای ایمنی، آسفالت فرار و خطوط لبه
+const runoff=mat(0x68716a,.96,.01),greenRunoff=mat(0x2d6540,.9,.01),blueRunoff=mat(0x286a91,.85,.02);
+ribbon(trackWidth/2+5.0,7.2,.012,runoff);ribbon(-trackWidth/2-5.0,7.2,.012,runoff);
+ribbon(trackWidth/2+9.2,1.8,.016,greenRunoff);ribbon(-trackWidth/2-9.2,1.8,.016,greenRunoff);
+ribbon(trackWidth/2-.22,.42,.065,white);ribbon(-trackWidth/2+.22,.42,.065,white);
+// جدول‌های قرمز/سفید پیوسته و قطعه‌ای در لبه‌ها
+for(const side of [-1,1]){
+ for(let i=0;i<samples;i+=5){
+  const p=curve.getPointAt(i/samples),tan=curve.getTangentAt(i/samples).normalize();
+  const n=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+  const q=p.clone().addScaledVector(n,side*(trackWidth/2+.78));
+  const curb=new THREE.Mesh(new THREE.BoxGeometry(1.25,.17,2.45),mat((Math.floor(i/5)%2)?0xf2f2f2:0xd9232e,.72,.03));
+  curb.position.set(q.x,.13,q.z);curb.rotation.y=Math.atan2(-tan.x,-tan.z);curb.receiveShadow=true;scene.add(curb);
+ }
+ for(let i=12;i<samples;i+=39){
+  const p=curve.getPointAt(i/samples),tan=curve.getTangentAt(i/samples).normalize(),n=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+  const q=p.clone().addScaledVector(n,side*(trackWidth/2+7.6));
+  const patch=new THREE.Mesh(new THREE.BoxGeometry(3.2,.025,5.4),i%3?greenRunoff:blueRunoff);
+  patch.position.set(q.x,.025,q.z);patch.rotation.y=Math.atan2(-tan.x,-tan.z);scene.add(patch);
+ }
+}
+
+const railMat=mat(0xb9c0c7,.35,.7);
+const supportMat=mat(0x343b43);
+for(const side of [-1,1]){
+ for(let i=0;i<samples;i+=3){
+  const p=curve.getPointAt(i/samples);
+  const tan=curve.getTangentAt(i/samples).normalize();
+  const normal=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+  const pos=p.clone().addScaledVector(normal,side*(trackWidth/2+4.2));
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.35,1.15,.35),supportMat);
+  post.position.set(pos.x,.58,pos.z);scene.add(post);
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(.35,.35,3),railMat);
+  rail.position.set(pos.x,1.15,pos.z);
+  rail.rotation.y=Math.atan2(-tan.x,-tan.z);
+  scene.add(rail);
+ }
+}
+
+const trunkMat=mat(0x5b3822),leafMat=mat(0x1c5728);
+const treeCandidates=[];
+for(let i=0;i<samples;i+=7){
+ const p=centers[i];
+ const tan=curve.getTangentAt(i/samples).normalize();
+ const normal=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+ for(const side of [-1,1]){
+  for(const distance of [34,43,53]){
+   const q=p.clone().addScaledVector(normal,side*distance);
+   // اگر درخت به هر قسمت دیگری از پیست نزدیک باشد، اصلاً ساخته نمی‌شود.
+   let nearest=Infinity;
+   for(let j=0;j<samples;j+=4){
+    const dx=centers[j].x-q.x,dz=centers[j].z-q.z;
+    nearest=Math.min(nearest,Math.hypot(dx,dz));
+   }
+   if(nearest>32)treeCandidates.push(q);
+  }
+ }
+}
+treeCandidates.forEach((q,i)=>{
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.32,.48,2.8,7),trunkMat);
+ trunk.position.set(q.x,1.4,q.z);scene.add(trunk);
+ const crown=new THREE.Mesh(new THREE.ConeGeometry(2.2,5.8,8),leafMat);
+ crown.position.set(q.x,5.2,q.z);scene.add(crown);
+});
+
+
+function buildCar(color,rimColor=0xaab3bc,cockpitColor=0x172c3d){
+ const root=new THREE.Group();
+ const paint=mat(color,.25,.55),carbon=mat(0x101318,.38,.45),wingMat=mat(0x171b20,.32,.35),glass=mat(cockpitColor,.2,.4);
+ function box(w,h,d,m,x,y,z){
+  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  o.position.set(x,y,z);o.castShadow=true;
+  if(m===paint)o.userData.paintRole="body";
+   if(z < -3.8 && w>2.5)o.userData.damageRole="frontWing";
+   else if(z > 2.0 && w>2.4)o.userData.damageRole="rearWing";
+  root.add(o);return o;
+ }
+ // شاسی و دماغه باریک‌تر با بال‌های آیرودینامیکی
+ box(1.72,.34,4.5,paint,0,.61,.05);
+ box(1.12,.22,2.9,paint,0,.79,-1.15);
+ box(.62,.18,2.6,paint,0,.77,-2.65);
+ box(.42,.16,1.15,paint,0,.72,-4.05);
+ box(.82,.34,1.45,paint,-1.08,.58,.05);box(.82,.34,1.45,paint,1.08,.58,.05);
+ box(3.45,.13,.62,wingMat,0,.34,-4.35);
+ box(3.0,.12,.5,carbon,0,.49,-4.15);
+ box(2.95,.16,.52,wingMat,0,1.43,2.35);
+ box(2.75,.12,.28,carbon,0,1.62,2.35);
+ box(.13,.82,.14,carbon,-.78,1.02,2.35);box(.13,.82,.14,carbon,.78,1.02,2.35);
+ // محفظه راننده، شیشه و داشبورد
+ const cockpit=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),glass);
+ cockpit.userData.paintRole="cockpit";
+ cockpit.scale.set(.56,.42,.9);cockpit.position.set(0,1.08,-.2);root.add(cockpit);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.29,14,12),mat(0xf3c42e));helmet.position.set(0,1.2,-.28);root.add(helmet);
+ box(1.35,.13,.7,carbon,0,1.08,.58);
+ const wheelGroup=new THREE.Group();wheelGroup.position.set(0,1.27,.88);root.add(wheelGroup);
+ const wheelRing=new THREE.Mesh(new THREE.TorusGeometry(.28,.045,8,20),mat(0x08090b));wheelGroup.add(wheelRing);
+ const hub=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.08),mat(0x303a45));hub.position.z=.025;wheelGroup.add(hub);
+ for(let i=0;i<3;i++){const spoke=new THREE.Mesh(new THREE.BoxGeometry(.035,.27,.045),mat(0x16191d));spoke.rotation.z=i*Math.PI*2/3;wheelGroup.add(spoke);}
+ const dash=new THREE.Mesh(new THREE.BoxGeometry(.75,.22,.13),mat(0x090d12));dash.position.set(0,1.38,.58);root.add(dash);
+ // جزئیات آیرودینامیکی و بدنه مسابقه‌ای V25
+ box(1.02,.32,1.95,paint,-1.05,.55,-.05);box(1.02,.32,1.95,paint,1.05,.55,-.05);
+ box(.18,.18,2.1,carbon,-1.53,.55,-.05);box(.18,.18,2.1,carbon,1.53,.55,-.05);
+ // ورودی هوای جانبی و خروجی هوای موتور
+ for(const x of [-.82,.82]){
+  const vent=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.72),mat(0x05080b,.5));vent.position.set(x,.78,.82);root.add(vent);
+  const mirror=new THREE.Mesh(new THREE.BoxGeometry(.24,.13,.32,1),paint);mirror.position.set(x*1.55,1.12,-1.35);root.add(mirror);
+ }
+ // محافظ بالای سر راننده (Halo)
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.61,.055,8,24,Math.PI),carbon);halo.rotation.z=Math.PI;halo.rotation.x=Math.PI/2;halo.position.set(0,1.53,-.15);root.add(halo);
+ const haloPost=new THREE.Mesh(new THREE.BoxGeometry(.09,.55,.12),carbon);haloPost.position.set(0,1.32,-.85);root.add(haloPost);
+ // دیفیوزر عقب و چراغ بارانی
+ box(1.9,.22,.72,carbon,0,.35,2.82);
+ const rainLight=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.12),mat(0xff2424,.25));rainLight.position.set(0,.78,2.88);root.add(rainLight);
+ // میله‌های تعلیق قابل مشاهده
+ for(const x of [-1,1])for(const z of [-2.25,1.7]){
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.05,7),carbon);arm.userData.damageRole="suspension";arm.position.set(x*.77,.69,z);arm.rotation.z=x*.45;root.add(arm);
+ }
+ // شماره مسابقه روی دماغه
+ const numberPlate=new THREE.Mesh(new THREE.BoxGeometry(.36,.035,.52),mat(0xf4f4f4));numberPlate.position.set(0,.9,-2.05);root.add(numberPlate);
+ // چرخ‌ها و سیستم فرمان جلو
+ const wheels=[],front=[];
+ for(const x of [-1.16,1.16])for(const z of [-2.55,1.95]){
+  const pivot=new THREE.Group();pivot.position.set(x,.47,z);root.add(pivot);
+  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.34,24),rubber);tire.rotation.z=Math.PI/2;tire.userData.damageRole="tyre";pivot.add(tire);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,.355,20),mat(rimColor,.2,.9));
+  rim.userData.paintRole="rim";rim.rotation.z=Math.PI/2;pivot.add(rim);
+  // دیسک ترمز و کالیپرهای قابل مشاهده پشت رینگ
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(.315,.315,.055,24),mat(0x747d87,.32,.82));
+  disc.rotation.z=Math.PI/2;disc.position.x=x>0?-.205:.205;pivot.add(disc);
+  const caliper=new THREE.Mesh(new THREE.BoxGeometry(.13,.25,.19),mat(0xc52b2e,.35,.55));
+  caliper.position.set(x>0?-.245:.245,.02,.22);pivot.add(caliper);
+  const hubCap=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.37,16),mat(0xd8dde2,.2,.9));
+  hubCap.rotation.z=Math.PI/2;pivot.add(hubCap);
+  // پنج پرهٔ فلزی روی سطح رینگ
+  for(let k=0;k<5;k++){
+   const spoke=new THREE.Mesh(new THREE.BoxGeometry(.035,.22,.045),mat(rimColor,.25,.85));
+   spoke.position.set(0,Math.sin(k*Math.PI*2/5)*.12,Math.cos(k*Math.PI*2/5)*.12);
+   spoke.rotation.x=k*Math.PI*2/5;pivot.add(spoke);
+  }
+  wheels.push(pivot);if(z<0)front.push(pivot);
+ }
+ // نوارهای رنگی بدنه و جزئیات آیرودینامیکی تازه
+ const accent=new THREE.MeshStandardMaterial({color:0xf1c34b,roughness:.28,metalness:.5});
+ for(const side of [-1,1]){
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.035,.045,2.25),accent);
+  stripe.position.set(side*1.57,.76,-.28);root.add(stripe);
+  const endplate=new THREE.Mesh(new THREE.BoxGeometry(.12,.48,.72),paint);
+  endplate.position.set(side*1.68,.56,-4.28);root.add(endplate);
+  const sideFin=new THREE.Mesh(new THREE.BoxGeometry(.08,.38,1.25),carbon);
+  sideFin.position.set(side*1.48,.9,1.35);sideFin.rotation.x=-.12;root.add(sideFin);
+ }
+ // بالهٔ مرکزی روی پوشش موتور، اگزوز و چراغ بارانی درخشان
+ const engineFin=new THREE.Mesh(new THREE.BoxGeometry(.12,.55,1.72),paint);
+ engineFin.position.set(0,1.08,1.25);root.add(engineFin);
+ const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.42,12),mat(0x777f89,.25,.9));
+ exhaust.rotation.x=Math.PI/2;exhaust.position.set(0,.78,2.58);root.add(exhaust);
+ const glow=new THREE.MeshStandardMaterial({color:0xff2020,emissive:0xff1010,emissiveIntensity:2.2});
+ rainLight.material=glow;
+ root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ scene.add(root);return {root,wheels,front,steeringWheel:wheelGroup};
+}
+
+let fuel=100,tyreWear=0,damage=0,tyreCompound="medium",gear=1,rpm=900,collisionCooldown=0,pitPoint=null,pitMarker=null;
+let pitMode=false,pitT=0,pitUsed=false,pitAutoServicing=false,pitAllowed=false;
+let frontWingDamage=0,rearWingDamage=0,suspensionDamage=0,bodyDamage=0;
+let gearMode="auto",selectedRimColor=0xaab3bc;
+let engineLevel=0,aeroLevel=0,brakeLevel=0;
+const tyreGrip={soft:1.08,medium:1,hard:.94};
+const tyreLife={soft:1.25,medium:1,hard:.78};
+
+const start=curve.getPointAt(.015);
+const startTangent=curve.getTangentAt(.015);
+const startYaw=Math.atan2(-startTangent.x,-startTangent.z);
+const startSide=new THREE.Vector3(startTangent.z,0,-startTangent.x).normalize();
+// خط شروع/پایان و علائم مسیر
+const startLine=new THREE.Group();
+for(let i=0;i<14;i++){
+ const tile=new THREE.Mesh(new THREE.BoxGeometry(trackWidth/14,.035,1.35),mat(i%2?0x111111:0xffffff));
+ tile.position.set(-trackWidth/2+(i+.5)*(trackWidth/14),.09,0);startLine.add(tile);
+}
+startLine.position.copy(start);startLine.position.y=.03;startLine.rotation.y=startYaw;scene.add(startLine);
+// سازه‌های بزرگ تماشاگران حذف شدند تا هیچ ساختمانی وارد محدوده آسفالت پیست نشود.
+
+// پیت‌لاین اختصاصی هر پیست: ورود و خروج منحنی، جایگاه توقف و گاراژ کنار مسیر.
+const pitSettings={
+ monza:{entry:.19,exit:.285,side:1,offset:27},silverstone:{entry:.23,exit:.325,side:-1,offset:28},
+ monaco:{entry:.17,exit:.265,side:1,offset:25},spa:{entry:.21,exit:.305,side:-1,offset:29},
+ suzuka:{entry:.20,exit:.295,side:1,offset:27},bahrain:{entry:.24,exit:.34,side:-1,offset:28},
+ interlagos:{entry:.18,exit:.275,side:1,offset:26}
+};
+const pitCfg=pitSettings[trackChoice]||pitSettings.monza;
+const pitProgress=pitCfg.entry;
+const pitEntry=curve.getPointAt(pitCfg.entry),pitExit=curve.getPointAt(pitCfg.exit);
+const pitMidT=(pitCfg.entry+pitCfg.exit)/2;
+const pitMidOnTrack=curve.getPointAt(pitMidT);
+const pitTangent=curve.getTangentAt(pitMidT).normalize();
+const pitSide=new THREE.Vector3(pitTangent.z,0,-pitTangent.x).normalize().multiplyScalar(pitCfg.side);
+const pitOffset=pitCfg.offset;
+const pitEntrySide=curve.getTangentAt(pitCfg.entry).normalize();
+const pitExitSide=curve.getTangentAt(pitCfg.exit).normalize();
+const pitStart=pitEntry.clone().addScaledVector(pitSide,pitOffset*.62);
+const pitEnd=pitExit.clone().addScaledVector(pitSide,pitOffset*.62);
+const pitWaypoints=[pitEntry.clone(),pitEntry.clone().addScaledVector(pitSide,pitOffset*.55),
+ pitStart.clone().addScaledVector(pitEntrySide,13),
+ pitMidOnTrack.clone().addScaledVector(pitSide,pitOffset),
+ pitEnd.clone().addScaledVector(pitExitSide,-13),
+ pitExit.clone().addScaledVector(pitSide,pitOffset*.55),pitExit.clone()];
+const pitCurve=new THREE.CatmullRomCurve3(pitWaypoints,false,"centripetal",.35);
+const pitSamples=180,pitCenters=pitCurve.getPoints(pitSamples);
+function pitRibbon(path,width,y,material){
+ const verts=[],indices=[];
+ for(let i=0;i<=pitSamples;i++){
+  const t=i/pitSamples,p=path.getPointAt(t),tan=path.getTangentAt(t).normalize();
+  const side=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+  const a=p.clone().addScaledVector(side,-width/2),b=p.clone().addScaledVector(side,width/2);a.y=y;b.y=y;
+  verts.push(a.x,a.y,a.z,b.x,b.y,b.z);
+  if(i<pitSamples){const n=i+1;indices.push(i*2,n*2,i*2+1,i*2+1,n*2,n*2+1);}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,material);mesh.receiveShadow=true;scene.add(mesh);return mesh;
+}
+pitRibbon(pitCurve,15,.046,mat(0x303a46));
+// خط مرکزی زرد و فلش‌های جهت حرکت برای خوانایی مسیر پیت
+const pitCenterLinePts=[];
+for(let i=0;i<=pitSamples;i++) pitCenterLinePts.push(pitCurve.getPointAt(i/pitSamples).setY(.085));
+const pitCenterLineGeo=new THREE.BufferGeometry().setFromPoints(pitCenterLinePts);
+scene.add(new THREE.Line(pitCenterLineGeo,new THREE.LineBasicMaterial({color:0xffd21f,linewidth:2} )));
+for(let i=0;i<9;i++){
+ const t=.12+i*.095,p=pitCurve.getPointAt(t),tan=pitCurve.getTangentAt(t).normalize();
+ const arrow=new THREE.Mesh(new THREE.ConeGeometry(.85,2.1,3),mat(0xffd21f));
+ arrow.rotation.x=Math.PI/2;arrow.rotation.y=Math.atan2(-tan.x,-tan.z);arrow.position.set(p.x,.13,p.z);scene.add(arrow);
+}
+// خطوط کناری مسیر پیت با منحنی‌های موازی
+for(const side of [-1,1]){
+ const edgePts=[];
+ for(let i=0;i<=pitSamples;i++){const t=i/pitSamples,p=pitCurve.getPointAt(t),tan=pitCurve.getTangentAt(t).normalize();const n=new THREE.Vector3(tan.z,0,-tan.x).normalize();edgePts.push(p.addScaledVector(n,side*6.45));}
+ const edgeGeo=new THREE.BufferGeometry().setFromPoints(edgePts);const edgeLine=new THREE.Line(edgeGeo,new THREE.LineBasicMaterial({color:0xffffff}));scene.add(edgeLine);
+}
+const pitDirection=pitCurve.getTangentAt(.5).normalize();
+const pitYaw=Math.atan2(-pitDirection.x,-pitDirection.z);
+pitPoint=pitCurve.getPointAt(.56);pitPoint.y=0;
+const pitBay=pitPoint.clone();
+const pitPad=new THREE.Mesh(new THREE.BoxGeometry(11,.08,17),mat(0x777d83));
+pitPad.position.copy(pitBay);pitPad.position.y=.09;pitPad.rotation.y=pitYaw;scene.add(pitPad);
+const pitLabel=new THREE.Mesh(new THREE.BoxGeometry(5,.12,2),yellow);
+pitLabel.position.copy(pitBay);pitLabel.position.y=.17;pitLabel.rotation.y=pitYaw;scene.add(pitLabel);
+const pitCenter=pitCurve.getPointAt(.5);
+const pitRoadDirection=pitDirection.clone();
+const garageNormal=new THREE.Vector3(pitRoadDirection.z,0,-pitRoadDirection.x);
+const garageCenter=pitCenter.clone().addScaledVector(garageNormal,22);
+// بررسی تمام سطح اشغال‌شدهٔ گاراژ در برابر کل پیست؛ در صورت نزدیکی، گاراژ به بیرون منتقل می‌شود.
+function garageClearance(center){
+ let min=Infinity;
+ for(let ix=0;ix<=4;ix++)for(let iz=0;iz<=2;iz++){
+  const lx=-19+ix*9.5,lz=-7+iz*7;
+  const wx=center.x+Math.cos(pitYaw)*lx+Math.sin(pitYaw)*lz;
+  const wz=center.z-Math.sin(pitYaw)*lx+Math.cos(pitYaw)*lz;
+  for(let j=0;j<samples;j+=2)min=Math.min(min,Math.hypot(centers[j].x-wx,centers[j].z-wz));
+ }
+ return min;
+}
+for(let tries=0;tries<12 && garageClearance(garageCenter)<17;tries++)garageCenter.addScaledVector(garageNormal,5);
+const garage=new THREE.Mesh(new THREE.BoxGeometry(38,9,14),mat(0x263442));
+garage.position.set(garageCenter.x,4.5,garageCenter.z);garage.rotation.y=pitYaw;scene.add(garage);
+const garageRoof=new THREE.Mesh(new THREE.BoxGeometry(41,.9,15),mat(0xb51e28));
+garageRoof.position.set(garageCenter.x,9.3,garageCenter.z);garageRoof.rotation.y=pitYaw;scene.add(garageRoof);
+const sign=new THREE.Mesh(new THREE.BoxGeometry(18,1.8,.3),yellow);
+sign.position.set(garageCenter.x,6.8,garageCenter.z+6.2);scene.add(sign);
+const pitBanner=new THREE.Mesh(new THREE.BoxGeometry(21,2.2,.4),mat(0xb51e28));
+pitBanner.position.set(garageCenter.x,10.2,garageCenter.z+6.2);scene.add(pitBanner);
+const pitSign=new THREE.Mesh(new THREE.BoxGeometry(3,2,.25),mat(0xe4a82b));
+const signPos=pitCurve.getPointAt(.08);pitSign.position.set(signPos.x,2,signPos.z);scene.add(pitSign);
+for(let i=0;i<4;i++){const stack=new THREE.Mesh(new THREE.TorusGeometry(.42,.16,8,18),rubber);stack.position.set(garageCenter.x-10+i*3.2,.6,garageCenter.z+7);scene.add(stack);}
+// خدمه پیت در کنار محل توقف؛ هنگام سرویس نمایان می‌شوند
+const pitCrew=new THREE.Group();pitCrew.visible=false;pitCrew.position.copy(pitPoint);pitCrew.position.y=0;pitCrew.rotation.y=pitYaw;scene.add(pitCrew);
+const crewBodies=[];
+for(let i=0;i<6;i++){
+ const crew=new THREE.Group();const x=(i%3-1)*3.0,z=i<3?-3.0:3.0;
+ const suit=new THREE.Mesh(new THREE.CylinderGeometry(.28,.36,.95,9),mat(i%2?0x202a36:0xb51e28));suit.position.y=.78;crew.add(suit);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0xf0c89b));head.position.y=1.42;crew.add(head);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),mat(0xf0b52a));helmet.position.y=1.53;crew.add(helmet);
+ const arm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.68,7),mat(0x202a36));arm.position.set(x<0?-.38:.38,1.03,0);arm.rotation.z=x<0?-.65:.65;crew.add(arm);
+ crew.position.set(x,0,z);pitCrew.add(crew);crewBodies.push(crew);
+}
+
+let player=buildCar(0xd71920,selectedRimColor);
+player.root.position.set(start.x,.05,start.z);
+player.root.rotation.y=startYaw;
+
+// تغییر رنگ بدنه، کابین و رینگ‌ها بر اساس شناسه‌ی واقعی قطعات
+function updatePlayerPaint(){
+ const body=new THREE.Color(document.getElementById("carColor").value);
+ const rim=new THREE.Color(document.getElementById("rimColor").value);
+ const cockpit=new THREE.Color(document.getElementById("cockpitColor").value);
+ if(!player || !player.root)return;
+ player.root.traverse(obj=>{
+  if(!obj.isMesh || !obj.material || !obj.material.color)return;
+  if(obj.userData.paintRole==="body")obj.material.color.copy(body);
+  if(obj.userData.paintRole==="rim")obj.material.color.copy(rim);
+  if(obj.userData.paintRole==="cockpit")obj.material.color.copy(cockpit);
+ });
+}
+function updateDamagePanel(){
+ const show=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=Math.max(0,100-Math.round(value))+"%";};
+ show("frontWingHealth",frontWingDamage);show("rearWingHealth",rearWingDamage);
+ show("suspensionHealth",suspensionDamage);show("bodyHealth",bodyDamage);
+ if(player&&player.root){
+  player.root.traverse(obj=>{
+   const role=obj.userData.damageRole;
+   if(role==="frontWing")obj.scale.x=1-frontWingDamage*.004;
+   if(role==="rearWing")obj.scale.x=1-rearWingDamage*.004;
+   if(role==="suspension"){obj.rotation.z=(obj.position.x<0?-1:1)*.45+suspensionDamage*.0009;}
+   if(role==="tyre")obj.scale.y=1-tyreWear*.0012;
+  });
+ }
+}
+["carColor","rimColor","cockpitColor"].forEach(id=>{
+ const control=document.getElementById(id);
+ control.addEventListener("input",updatePlayerPaint);
+ control.addEventListener("change",updatePlayerPaint);
+});
+
+const opponentColors=[0x1677e8,0xf0eeee,0xe6b52b,0x24a36a,0x8839ba,
+ 0xff7700,0x00a9ad,0xe83e75,0x777777,0xc8d82c,0x2761b5,
+ 0xb12b2b,0x444444,0x26a6df,0x9b713b,0xdddddd,0x58a65b,0xa63cbd,0xeeee33];
+let opponents=[];
+// Multiplayer relay: server broadcasts player transforms to every client in the room.
+let onlineSocket=null,onlineRoomCode="",onlineIsHost=false,onlineActive=false;
+const remotePlayers=new Map();
+let onlineLastSend=0;
+const onlineStatus=(msg)=>{const el=document.getElementById("onlineStatus");if(el)el.textContent=msg;};
+function onlineConnect(){
+ if(!window.io){onlineStatus("کتابخانه اتصال آنلاین بارگذاری نشد؛ اینترنت را بررسی کن.");return;}
+ const url=document.getElementById("onlineServer").value.trim();
+ if(!url){onlineStatus("آدرس سرور را وارد کن.");return;}
+ if(onlineSocket&&onlineSocket.connected){onlineStatus("به سرور متصل هستی.");return;}
+ onlineSocket=io(url,{transports:["websocket","polling"],timeout:10000});
+ onlineSocket.on("connect",()=>onlineStatus("اتصال برقرار شد. حالا اتاق بساز یا کد اتاق را وارد کن."));
+ onlineSocket.on("connect_error",e=>onlineStatus("اتصال ناموفق: "+e.message+"\nآیا سرور اجرا شده است؟"));
+ onlineSocket.on("disconnect",()=>{onlineActive=false;onlineStatus("ارتباط با سرور قطع شد.");if(document.getElementById("onlineStartBtn"))document.getElementById("onlineStartBtn").disabled=true;});
+ onlineSocket.on("room-created",d=>{onlineRoomCode=d.code;onlineIsHost=true;if(document.getElementById("onlineRoomCode"))document.getElementById("onlineRoomCode").value=d.code;if(document.getElementById("onlineStartBtn"))document.getElementById("onlineStartBtn").disabled=false;onlineStatus("اتاق ساخته شد: "+d.code+"\nبازیکنان: 1/20\nکد را برای دوستانت بفرست.");});
+ onlineSocket.on("room-joined",d=>{onlineRoomCode=d.code;onlineIsHost=false;if(document.getElementById("onlineRoomCode"))document.getElementById("onlineRoomCode").value=d.code;if(document.getElementById("onlineStartBtn"))document.getElementById("onlineStartBtn").disabled=true;onlineStatus("وارد اتاق "+d.code+" شدی.\nبازیکنان: "+d.players.length+"/20\nمنتظر میزبان بمان.");});
+ onlineSocket.on("room-error",d=>onlineStatus("خطای اتاق: "+d.message));
+ onlineSocket.on("player-joined",d=>onlineStatus("بازیکن وارد شد: "+d.name+"\nبازیکنان: "+d.count+"/20"));
+ onlineSocket.on("player-left",d=>{const p=remotePlayers.get(d.id);if(p){scene.remove(p.car.root);remotePlayers.delete(d.id);}onlineStatus("یک بازیکن خارج شد. بازیکنان: "+d.count+"/20");});
+ onlineSocket.on("room-state",d=>{for(const p of d.players||[]){if(p.id!==onlineSocket.id)makeRemotePlayer(p);}});
+ onlineSocket.on("player-state",d=>{if(d.id!==onlineSocket.id)updateRemotePlayer(d);});
+ onlineSocket.on("race-start",d=>{
+  if(d.track!==document.getElementById("trackChoice").value){localStorage.setItem("zenoTrack",d.track);onlineStatus("پیست میزبان متفاوت بود؛ صفحه را دوباره باز کن و دوباره وارد اتاق شو.");return;}
+  onlineActive=true;document.getElementById("laps").value=String(d.laps||3);document.getElementById("opponents").value="0";
+  onlineStatus("مسابقه آنلاین شروع شد! اتاق: "+onlineRoomCode);
+  if(document.getElementById("menu").style.display!=="none")document.getElementById("start").click();
+ });
+}
+function makeRemotePlayer(d){
+ if(!d||!d.id||remotePlayers.has(d.id))return;
+ const color=Number(d.color||0x1677e8);const car=buildCar(color);
+ car.root.position.set(Number(d.x)||0,.05,Number(d.z)||0);car.root.rotation.y=Number(d.yaw)||0;
+ remotePlayers.set(d.id,{car,name:d.name||"راننده آنلاین",lastSeen:Date.now()});
+}
+function updateRemotePlayer(d){
+ if(!remotePlayers.has(d.id))makeRemotePlayer(d);
+ const p=remotePlayers.get(d.id);if(!p)return;
+ p.car.root.position.set(Number(d.x)||0,.05,Number(d.z)||0);p.car.root.rotation.y=Number(d.yaw)||0;p.lastSeen=Date.now();
+}
+function onlineSendState(){
+ if(!onlineActive||!onlineSocket||!onlineSocket.connected||!running||paused)return;
+ const now=performance.now();if(now-onlineLastSend<50)return;onlineLastSend=now;
+ onlineSocket.emit("player-state",{x:player.root.position.x,z:player.root.position.z,yaw,speed,lap,color:Number("0x"+document.getElementById("carColor").value.replace("#","")),name:document.getElementById("onlineName").value.trim().slice(0,16)});
+}
+function setupOnlineButtons(){
+ const connectBtn=document.getElementById("onlineConnectBtn");
+ const createBtn=document.getElementById("onlineCreateBtn");
+ const joinBtn=document.getElementById("onlineJoinBtn");
+ const startBtn=document.getElementById("onlineStartBtn");
+ if(!connectBtn||!createBtn||!joinBtn||!startBtn){
+  onlineStatus("پنل آنلاین پیدا نشد؛ فایل اصلاح‌شده را دوباره باز کن.");
+  console.error("ZENO online panel elements are missing");
+  return;
+ }
+ connectBtn.onclick=onlineConnect;
+ createBtn.onclick=()=>{
+  const create=()=>{
+   if(!onlineSocket||!onlineSocket.connected){onlineStatus("اتصال به سرور برقرار نیست.");return;}
+   onlineSocket.emit("create-room",{name:document.getElementById("onlineName").value.trim()||"Driver",track:document.getElementById("trackChoice").value,laps:Number(document.getElementById("laps").value)});
+  };
+  if(onlineSocket&&onlineSocket.connected)create();
+  else{
+   onlineConnect();
+   if(onlineSocket)onlineSocket.once("connect",create);
+  }
+ };
+ joinBtn.onclick=()=>{
+  if(!onlineSocket||!onlineSocket.connected){onlineStatus("اول اتصال به سرور را بزن.");return;}
+  const code=document.getElementById("onlineRoomCode").value.trim().toUpperCase();
+  if(!code){onlineStatus("کد اتاق را وارد کن.");return;}
+  onlineSocket.emit("join-room",{code,name:document.getElementById("onlineName").value.trim()||"Driver",track:document.getElementById("trackChoice").value});
+ };
+ startBtn.onclick=()=>{
+  if(!onlineSocket||!onlineSocket.connected||!onlineIsHost||!onlineRoomCode){onlineStatus("فقط میزبانِ متصل می‌تواند مسابقه را شروع کند.");return;}
+  onlineSocket.emit("start-race",{code:onlineRoomCode,track:document.getElementById("trackChoice").value,laps:Number(document.getElementById("laps").value)});
+ };
+}
+setupOnlineButtons();
+
+function createOpponents(count,difficulty){
+ opponents.forEach(o=>scene.remove(o.car.root));
+ opponents=[];
+ for(let i=0;i<count;i++){
+  const car=buildCar(opponentColors[i%opponentColors.length]);
+  const progress=(.015-(i+1)*.008+1)%1;
+  const lane=(i%2===0?-1:1)*(1.7+(Math.floor(i/2)%2)*1.6);
+  const base=(55+Math.random()*13)*difficulty;
+  const obj={car,progress,speed:base,lane,baseSpeed:base,offset:0,think:Math.random()*3,
+   aiMode:"race",laneTarget:lane,laneTimer:Math.random()*1.5,passingSide:0,brakeFactor:1};
+  opponents.push(obj);
+  placeOpponent(obj);
+ }
+}
+
+function placeOpponent(o){
+ const p=curve.getPointAt(o.progress);
+ const t=curve.getTangentAt(o.progress).normalize();
+ const side=new THREE.Vector3(t.z,0,-t.x).normalize();
+ o.car.root.position.copy(p).addScaledVector(side,o.lane);
+ o.car.root.position.y=.05;
+ o.car.root.rotation.y=Math.atan2(-t.x,-t.z);
+}
+
+let speed=0,steer=0,yaw=startYaw;
+// בסיס פיזיקת נהיגה: בסיס גלגלים ותגובה הדרגתית של ההיגוי.
+const wheelBase=3.35;
+let running=false,paused=false,cameraMode="chase";
+let totalLaps=3,lap=1,lastProgress=.015,raceStart=0;
+let difficulty=1;
+const keys=Object.create(null);
+ const held=(...names)=>names.some(name=>keys[name]===true);
+const touch={left:false,right:false,gas:false,brake:false};
+const clock=new THREE.Clock();
+
+window.addEventListener("keydown",e=>{
+ const key=e.key.toLowerCase();
+ keys[key]=true;
+ keys[e.code]=true;
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code) || ["w","a","s","d"].includes(key))e.preventDefault();
+ if(key==="c" && !e.repeat)toggleCamera();
+ 
+ if(key==="e" && !e.repeat && gearMode==="manual")gear=Math.min(8,gear+1);
+ if(key==="q" && !e.repeat && gearMode==="manual")gear=Math.max(1,gear-1);
+ if(e.key==="Escape" && !e.repeat)togglePause();
+}, {passive:false});
+window.addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+ keys[e.code]=false;
+});
+// اگر پنجره از فوکوس خارج شد، کلیدها گیر نکنند.
+function clearKeys(){ for(const key in keys) keys[key]=false; }
+window.addEventListener("blur",clearKeys);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearKeys();});
+
+function bindTouch(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{e.preventDefault();touch[key]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>
+  el.addEventListener(ev,e=>{e.preventDefault();touch[key]=false})
+ );
+}
+bindTouch("left","left");bindTouch("right","right");
+bindTouch("gas","gas");bindTouch("brake","brake");
+
+function toggleCamera(){
+ cameraMode=cameraMode==="chase"?"cockpit":"chase";
+ document.getElementById("camera").textContent="دوربین: "+(cameraMode==="chase"?"تعقیبی":"کابین");
+}
+document.getElementById("camera").onclick=toggleCamera;
+document.getElementById("pitEntryBtn").onclick=()=>{
+ if(!running||paused||pitMode||pitMenuOpen)return;
+ const n=nearestProgress(player.root.position);
+ let gap=Math.abs(n.t-pitProgress);gap=Math.min(gap,1-gap);
+ if(gap>.025||n.d>trackWidth/2+5){document.getElementById("message").textContent="برای ورود به پیت، ابتدا به ورودی پیت‌لاین نزدیک شو.";return;}
+ pitMode=true;pitT=.015;pitUsed=false;speed=Math.min(speed,27);
+ const pp=pitCurve.getPointAt(pitT),pt=pitCurve.getTangentAt(pitT).normalize();
+ player.root.position.copy(pp);yaw=Math.atan2(-pt.x,-pt.z);player.root.rotation.y=yaw;
+ document.getElementById("message").textContent="ورود دستی به پیت‌لاین؛ سرعت محدود به 27.";
+};
+
+function togglePause(){
+ if(!running)return;
+ paused=!paused;
+ document.getElementById("pause").textContent=paused?"ادامه":"توقف";
+}
+document.getElementById("pause").onclick=togglePause;
+// بازگشت امن به منوی اصلی، حتی اگر شمارش معکوس یا پنجره پیت باز باشد.
+document.getElementById("mainMenuBtn").onclick=()=>{
+ countdownToken++;
+ running=false;paused=false;speed=0;steer=0;
+ clearKeys();touch.left=touch.right=touch.gas=touch.brake=false;
+ pitBusy=false;pitMenuOpen=false;pitAutoServicing=false;pitMode=false;pitT=0;
+ pitCrew.visible=false;
+ document.getElementById("pitGarage").style.display="none";
+ document.getElementById("pitGarage").setAttribute("aria-hidden","true");
+ document.getElementById("startLights").style.display="none";
+ document.getElementById("countdown").style.display="none";
+ document.getElementById("pause").textContent="توقف";
+ document.getElementById("menu").style.display="flex";
+ document.getElementById("message").textContent="به منوی اصلی برگشتی؛ تنظیمات را انتخاب کن و مسابقه جدید را شروع کن.";
+};
+
+function nearestProgress(pos){
+ let best=Infinity,bestT=0,bestI=0;
+ for(let i=0;i<samples;i+=2){
+  const p=centers[i],d=(p.x-pos.x)**2+(p.z-pos.z)**2;
+  if(d<best){best=d;bestT=i/samples;bestI=i;}
+ }
+ return {t:bestT,d:Math.sqrt(best),i:bestI};
+}
+function nearestPitProgress(pos){
+ let best=Infinity,bestT=0;
+ for(let i=0;i<=pitSamples;i+=2){const p=pitCenters[i],d=(p.x-pos.x)**2+(p.z-pos.z)**2;if(d<best){best=d;bestT=i/pitSamples;}}
+ return {t:bestT,d:Math.sqrt(best)};
+}
+
+let countdownToken=0;
+function countdown(){
+ const token=++countdownToken;
+ const el=document.getElementById("countdown");
+ const lights=document.getElementById("startLights");
+ const lamps=[...lights.querySelectorAll(".startLamp")];
+ el.style.display="none";lights.style.display="flex";
+ lamps.forEach(l=>l.classList.remove("on"));
+ let step=0;
+ function next(){
+  if(token!==countdownToken)return;
+  if(step<5){lamps[step].classList.add("on");step++;setTimeout(next,650);return;}
+  lamps.forEach(l=>l.classList.remove("on"));
+  lights.style.display="none";el.textContent="GO!";el.style.display="flex";
+  setTimeout(()=>{
+   if(token!==countdownToken)return;
+   el.style.display="none";running=true;paused=false;
+   raceStart=performance.now();clock.start();
+   document.getElementById("message").textContent="چراغ‌ها خاموش شد؛ مسابقه شروع شد!";
+  },450);
+ }
+ next();
+}
+
+document.getElementById("trackChoice").value=trackChoice;
+document.getElementById("mapTitle").textContent="ZENO • "+(trackNames[trackChoice]||"MONZA");
+document.getElementById("trackChoice").addEventListener("change",e=>{localStorage.setItem("zenoTrack",e.target.value);location.reload();});
+document.getElementById("start").onclick=()=>{
+ try{
+ countdownToken++;
+ document.getElementById("startLights").style.display="none";
+ document.getElementById("countdown").style.display="none";
+ engineLevel=Number(document.getElementById("engineUpgrade").value);
+ aeroLevel=Number(document.getElementById("aeroUpgrade").value);
+ brakeLevel=Number(document.getElementById("brakeUpgrade").value);
+ totalLaps=Number(document.getElementById("laps").value);
+ difficulty=Number(document.getElementById("difficulty").value);
+ document.getElementById("lapTotal").textContent=totalLaps;
+ scene.remove(player.root);
+ selectedRimColor=Number("0x"+document.getElementById("rimColor").value.replace("#",""));
+ gearMode=document.getElementById("gearMode").value;
+ document.getElementById("gearModeLabel").textContent=gearMode==="auto"?"AUTO":"MANUAL";
+ player=buildCar(
+  Number("0x"+document.getElementById("carColor").value.replace("#","")),
+  selectedRimColor,
+  Number("0x"+document.getElementById("cockpitColor").value.replace("#",""))
+ );
+ player.root.position.set(start.x,.05,start.z);
+ updatePlayerPaint();
+ yaw=startYaw;player.root.rotation.y=yaw;
+ speed=0;lap=1;lastProgress=.015;fuel=100;tyreWear=0;damage=0;frontWingDamage=0;rearWingDamage=0;suspensionDamage=0;bodyDamage=0;gear=1;rpm=900;collisionCooldown=0;pitBusy=false;pitMenuOpen=false;pitMode=false;pitT=0;pitUsed=false;pitAutoServicing=false;pitAllowed=false;pitCrew.visible=false;document.getElementById("pitGarage").style.display="none";document.getElementById("pitFill").style.width="0%";document.getElementById("pitConfirm").style.display="";document.getElementById("pitLeave").textContent="بازگشت به مسابقه بدون سرویس";
+ tyreCompound=document.getElementById("tyreCompound").value;
+ document.getElementById("fuelNum").textContent="100%";document.getElementById("tyreNum").textContent="100%";document.getElementById("damageNum").textContent="0%";
+ document.getElementById("lapNum").textContent=lap;
+ document.getElementById("menu").style.display="none";
+ cameraMode=document.getElementById("cameraMode").value;
+ document.getElementById("camera").textContent="دوربین: "+(cameraMode==="chase"?"تعقیبی":"کابین");
+ createOpponents(Number(document.getElementById("opponents").value),difficulty);
+ running=false;paused=false;
+ document.getElementById("message").textContent="آماده استارت گرندپری!";
+ countdown();
+ }catch(error){showGameError(error)}
+};
+
+let pitBusy=false, pitMenuOpen=false;
+function refreshGarageStats(){
+ document.getElementById("garageFuel").textContent=Math.round(fuel)+"%";
+ document.getElementById("garageTyre").textContent=Math.max(0,100-Math.round(tyreWear))+"%";
+ document.getElementById("garageDamage").textContent=Math.round(Math.max(damage,frontWingDamage,rearWingDamage,suspensionDamage,bodyDamage))+"%";
+}
+function closePitGarage(resume=true){
+ document.getElementById("pitGarage").style.display="none";document.getElementById("pitGarage").setAttribute("aria-hidden","true");
+ pitMenuOpen=false;pitBusy=false;pitCrew.visible=false;
+ if(resume){running=true;paused=false;document.getElementById("message").textContent="به مسابقه برگشتی؛ موفق باشی!";}
+}
+function servicePit(){
+ if(!running||paused||pitBusy||pitMenuOpen)return;
+ running=false;speed=0;pitMenuOpen=true;pitAutoServicing=true;
+ pitCrew.position.copy(player.root.position);pitCrew.rotation.y=yaw;pitCrew.visible=true;
+ document.getElementById("pitGarage").style.display="block";document.getElementById("pitGarage").setAttribute("aria-hidden","false");
+ document.getElementById("garageProgress").style.display="none";
+ document.getElementById("pitConfirm").disabled=false;document.getElementById("pitLeave").disabled=true;
+ document.getElementById("pitFill").style.width="0%";
+ refreshGarageStats();
+ document.getElementById("garageServiceStatus").textContent="ورود خودکار به پیت‌استاپ؛ سرویس کامل بدون نیاز به دکمه آغاز می‌شود.";
+ // سرویس پیش‌فرض کامل و خودکار
+ document.getElementById("pitRepair").checked=true;
+ document.getElementById("pitRefuel").checked=true;
+ document.getElementById("pitTyreChange").checked=true;
+ beginPitService();
+}
+function beginPitService(){
+ if(!pitMenuOpen||pitBusy)return;
+ const changeTyres=document.getElementById("pitTyreChange").checked;
+ const repair=document.getElementById("pitRepair").checked;
+ const refuel=document.getElementById("pitRefuel").checked;
+ if(!changeTyres&&!repair&&!refuel){document.getElementById("garageServiceStatus").textContent="حداقل یک سرویس را انتخاب کن.";return;}
+ pitBusy=true;document.getElementById("pitConfirm").disabled=true;document.getElementById("pitLeave").disabled=true;
+ const jobs=[];if(changeTyres)jobs.push("تعویض چهار لاستیک و نصب "+document.getElementById("pitTyre").selectedOptions[0].text);if(repair)jobs.push("تعمیر بال جلو، بال عقب، تعلیق و بدنه");if(refuel)jobs.push("سوخت‌گیری و بررسی نهایی");
+ const total=2500+jobs.length*1500,started=performance.now();
+ document.getElementById("garageProgress").style.display="block";
+ document.getElementById("garageServiceStatus").textContent="سرویس در حال انجام است؛ لطفاً صبر کن.";
+ function tick(){
+  const elapsed=performance.now()-started,progress=Math.min(1,elapsed/total);
+  document.getElementById("pitFill").style.width=(progress*100)+"%";
+  const job=Math.min(jobs.length-1,Math.floor(progress*jobs.length));document.getElementById("garageJob").textContent=jobs[job];
+  document.getElementById("pitSeconds").textContent=(Math.max(0,(total-elapsed)/1000)).toFixed(1)+" ثانیه باقی‌مانده";
+  crewBodies.forEach((c,i)=>{c.position.y=.035*Math.sin(elapsed/110+i);c.rotation.y=.08*Math.sin(elapsed/180+i*2);});
+  if(progress<1){requestAnimationFrame(tick);return;}
+  if(changeTyres){tyreCompound=document.getElementById("pitTyre").value;tyreWear=0;document.getElementById("tyreNum").textContent="100%";}
+  if(repair){damage=0;frontWingDamage=0;rearWingDamage=0;suspensionDamage=0;bodyDamage=0;updateDamagePanel();document.getElementById("damageNum").textContent="0%";}
+  if(refuel){fuel=100;document.getElementById("fuelNum").textContent="100%";}
+  refreshGarageStats();document.getElementById("garageServiceStatus").textContent="سرویس کامل شد؛ ماشین آماده بازگشت به پیست است.";
+  document.getElementById("garageJob").textContent="✓ سرویس با موفقیت انجام شد";
+  document.getElementById("pitLeave").disabled=false;document.getElementById("pitLeave").textContent="بازگشت به مسابقه";
+  document.getElementById("pitConfirm").style.display="none";pitBusy=false;
+  if(pitAutoServicing){
+   pitAutoServicing=false;pitT=.66;pitMode=true;
+   player.root.position.copy(pitCurve.getPointAt(pitT));
+   const tangent=pitCurve.getTangentAt(pitT).normalize();yaw=Math.atan2(-tangent.x,-tangent.z);player.root.rotation.y=yaw;
+   closePitGarage(true);
+   document.getElementById("message").textContent="سرویس خودکار کامل شد؛ خروج از پیت‌لاین.";
+  }
+ }
+ tick();
+}
+document.getElementById("pitConfirm").onclick=beginPitService;
+document.getElementById("pitLeave").onclick=()=>{if(pitBusy)return;document.getElementById("pitConfirm").style.display="";document.getElementById("pitLeave").textContent="بازگشت به مسابقه بدون سرویس";closePitGarage(true);};
+
+
+document.getElementById("gearUp").onclick=()=>{if(gearMode==="manual")gear=Math.min(8,gear+1);};
+document.getElementById("gearDown").onclick=()=>{if(gearMode==="manual")gear=Math.max(1,gear-1);};
+
+function updateCar(dt){
+ if(!running||paused)return;
+ const gas=held("w","arrowup","KeyW","ArrowUp")||touch.gas;
+ const brake=held("s","arrowdown","KeyS","ArrowDown")||touch.brake;
+ const left=held("a","arrowleft","KeyA","ArrowLeft")||touch.left;
+ const right=held("d","arrowright","KeyD","ArrowRight")||touch.right;
+ const hand=held(" ","Space");
+ const grip=tyreGrip[tyreCompound]*(1-tyreWear*.004)*(1-damage*.003)*(1-suspensionDamage*.0025);
+ const v=Math.abs(speed);
+ // شتاب و ترمز با شدت کمتر و متناسب با سرعت؛ ارتقاها روی عملکرد اثر می‌گذارند.
+ if(gas && fuel>0){
+  const acceleration=v<28?13.5:(v<58?9.2:5.8);
+  speed+=acceleration*dt*(1+engineLevel*.055)*(1-damage*.004)*grip;
+ }
+ if(brake){
+  const braking=v>48?34:25;
+  speed-=braking*dt*(1+brakeLevel*.075)*(1-damage*.003);
+ }
+ if(!gas&&!brake)speed*=Math.pow(.994,dt*60);
+ // مقاومت هوا و ترمز موتور
+ speed-=Math.sign(speed)*(.00022*v*v+.12+(frontWingDamage+rearWingDamage)*.0008)*dt;
+ if(hand)speed*=Math.pow(.90,dt*60);
+ if(fuel<=0)speed=Math.min(speed,38);
+ const aeroPenalty=(frontWingDamage+rearWingDamage)*.035;
+ const maxSpeed=Math.max(35,96+engineLevel*5-damage*.32-tyreWear*.13-aeroPenalty);
+ speed=THREE.MathUtils.clamp(speed,-8,maxSpeed);
+ const steerInput=(left?1:0)-(right?1:0);
+ steer=THREE.MathUtils.damp(steer,steerInput,4.8,dt);
+ // مدل دوچرخه‌ای ساده: زاویه فرمان در سرعت بالا کم می‌شود تا ماشین بیش‌ازحد نپیچد.
+ const speedRatio=THREE.MathUtils.clamp(v/100,0,1);
+ const maxSteerAngle=.22*(1-.72*speedRatio)*(1+aeroLevel*.035)*(1-suspensionDamage*.004);
+ const steeringAngle=steer*maxSteerAngle;
+ const steeringGrip=THREE.MathUtils.clamp(grip*(1-damage*.002)*(1-suspensionDamage*.003),.28,1.08);
+ const yawRate=(speed*.55/wheelBase)*Math.tan(steeringAngle)*steeringGrip;
+ yaw+=yawRate*dt*(speed>=0?1:-1);
+ let near;
+ if(pitMode){
+  // هدایت دقیق روی مسیر مستقل پیت‌لاین؛ محدودکننده سرعت پیت فعال است (حداکثر 27).
+  speed=Math.min(speed,27);
+  pitT=Math.min(1,pitT+Math.max(0,speed)*dt*.55/pitCurve.getLength());
+  const pitPos=pitCurve.getPointAt(pitT),pitTan=pitCurve.getTangentAt(pitT).normalize();
+  player.root.position.copy(pitPos);player.root.position.y=.05;
+  yaw=Math.atan2(-pitTan.x,-pitTan.z);player.root.rotation.y=yaw;
+  near=nearestProgress(player.root.position);
+  if(pitT>=.54 && pitT<=.60 && !pitUsed && !pitAutoServicing){
+   pitUsed=true;pitT=.56;player.root.position.copy(pitPoint);speed=0;
+   servicePit();
+  }
+  if(pitT>=.985){pitMode=false;pitT=0;pitUsed=true;}
+ }else{
+  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  player.root.position.addScaledVector(forward,speed*dt*.55);
+  player.root.rotation.y=yaw;
+  near=nearestProgress(player.root.position);
+  // محدودیت واقعی مسیر: اجازه بریدن پیچ و عبور از داخل دوربرگردان را نمی‌دهد.
+  // اگر ماشین از لبه آسفالت خارج شود، به لبه مجاز مسیر برگردانده و سرعتش کم می‌شود.
+  if(near.d>trackWidth/2-.65){
+   const idx=near.i;
+   const cp=centers[idx];
+   const tangent=curve.getTangentAt(near.t).normalize();
+   const normal=new THREE.Vector3(tangent.z,0,-tangent.x).normalize();
+   const dx=player.root.position.x-cp.x,dz=player.root.position.z-cp.z;
+   const side=(dx*normal.x+dz*normal.z)>=0?1:-1;
+   const allowed=trackWidth/2-.85;
+   player.root.position.x=cp.x+normal.x*side*allowed;
+   player.root.position.z=cp.z+normal.z*side*allowed;
+   speed*=near.d>trackWidth/2+2?.48:.72;
+   near=nearestProgress(player.root.position);
+   if(near.d>trackWidth/2-1.2) speed=Math.min(speed,18);
+   document.getElementById("message").textContent="محدوده پیست! بریدن پیچ ممنوع است؛ به مسیر مسابقه برگشتی.";
+  }
+  // ورود خودکار حذف شد؛ ماشین در دور دوم یا دورهای بعدی خودش وارد پیت نمی‌شود.
+ }
+ for(const w of player.wheels)w.children[0].rotation.x+=speed*dt*.55/.49;
+ for(const w of player.front)w.rotation.y=steer*.42;
+ if(player.steeringWheel)player.steeringWheel.rotation.z=-steer*.72;
+ const pitNear=nearestPitProgress(player.root.position);
+ if(!pitMode && near.d>trackWidth/2-1)speed*=Math.pow(.965,dt*60);
+ if(!pitMode && near.d>trackWidth/2+7){
+  speed*=Math.pow(.82,dt*60);
+  if(collisionCooldown<=0&&Math.abs(speed)>18){
+   damage=Math.min(100,damage+4);bodyDamage=Math.min(100,bodyDamage+5);suspensionDamage=Math.min(100,suspensionDamage+3);updateDamagePanel();speed*=.82;collisionCooldown=1.1;
+   document.getElementById("message").textContent="خروج از مسیر! برخورد با مانع؛ بدنه آسیب دید.";
+  }
+ }
+ // سوخت و فرسایش لاستیک بر اساس زمان و فشار رانندگی
+ if(gas&&fuel>0)fuel=Math.max(0,fuel-dt*(.035+Math.abs(speed)*.00055));
+ tyreWear=Math.min(100,tyreWear+dt*(.018+Math.abs(speed)*.00024+(Math.abs(steer)>.5?.035:0)+(brake&&Math.abs(speed)>45?.02:0))/tyreLife[tyreCompound]);
+ collisionCooldown=Math.max(0,collisionCooldown-dt);
+ for(const o of opponents){
+  const d=player.root.position.distanceTo(o.car.root.position);
+  if(d<2.7&&collisionCooldown<=0){
+   speed*=.68;damage=Math.min(100,damage+12);bodyDamage=Math.min(100,bodyDamage+9);frontWingDamage=Math.min(100,frontWingDamage+7);rearWingDamage=Math.min(100,rearWingDamage+3);suspensionDamage=Math.min(100,suspensionDamage+4);updateDamagePanel();collisionCooldown=1.25;
+   document.getElementById("message").textContent="برخورد! ماشین آسیب دید و سرعت کاهش یافت.";
+  }
+ }
+ if(lastProgress>.88&&near.t<.12&&speed>4){
+  lap++;pitAllowed=true;
+  if(lap>totalLaps){lap=totalLaps;running=false;document.getElementById("message").textContent="پرچم شطرنجی! مسابقه تمام شد؛ رتبه نهایی: "+document.getElementById("position").textContent;}
+  document.getElementById("lapNum").textContent=lap;
+ }
+ lastProgress=near.t;
+ document.getElementById("speedNum").textContent=Math.round(Math.abs(speed)*3.6);
+ if(gearMode==="auto")gear=Math.max(1,Math.min(8,Math.floor(Math.abs(speed)/13)+1));
+ const gearRatios=[0,1.00,.78,.64,.54,.47,.41,.36,.32];
+ rpm=Math.round(900+Math.min(7900,(Math.abs(speed)*gearRatios[gear])*105+(gas?700:0)));
+ document.getElementById("gearNum").textContent=gear;
+ document.getElementById("rpmNum").textContent=rpm;
+ document.getElementById("fuelNum").textContent=Math.round(fuel)+"%";
+ document.getElementById("tyreNum").textContent=Math.round(100-tyreWear)+"%";
+ document.getElementById("damageNum").textContent=Math.round(damage)+"%";
+ updateDamagePanel();
+ const elapsed=performance.now()-raceStart;
+ const mins=Math.floor(elapsed/60000),secs=Math.floor(elapsed/1000)%60,ms=Math.floor(elapsed%1000);
+ document.getElementById("raceTime").textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0")+"."+String(ms).padStart(3,"0");
+}
+
+function updateOpponents(dt){
+ if(!running||paused)return;
+ const playerProgress=nearestProgress(player.root.position).t;
+ const playerForward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ for(const o of opponents){
+  let gap=playerProgress-o.progress;
+  if(gap<-.5)gap+=1;if(gap>.5)gap-=1;
+  const absGap=Math.abs(gap);
+  o.think+=dt;o.laneTimer-=dt;
+
+  // خواندن پیچ پیش رو: تغییر جهت مسیر در چند نقطه جلوتر بررسی می‌شود.
+  const t0=curve.getTangentAt((o.progress+.004)%1).normalize();
+  const t1=curve.getTangentAt((o.progress+.018)%1).normalize();
+  const t2=curve.getTangentAt((o.progress+.032)%1).normalize();
+  const bend=Math.max(t0.angleTo(t1),t1.angleTo(t2));
+  const cornerFactor=THREE.MathUtils.clamp(1-bend*1.65,.58,1);
+  const cornerBrake=bend>.22?THREE.MathUtils.clamp(1-(bend-.22)*1.25,.72,1):1;
+
+  // تشخیص رقیب نزدیک در همان محدوده مسیر برای جلوگیری از برخورد.
+  let traffic=null,trafficGap=1;
+  for(const other of opponents){
+   if(other===o)continue;
+   let g=other.progress-o.progress;
+   if(g<-.5)g+=1;if(g>.5)g-=1;
+   if(g>.001&&g<.025&&Math.abs(other.lane-o.lane)<4.8&&g<trafficGap){traffic=other;trafficGap=g;}
+  }
+
+  const playerNear=absGap<.022;
+  const playerAhead=gap>0; // بازیکن جلوتر است و این رقیب می‌تواند برای سبقت تلاش کند.
+  const playerInFront=gap<0;
+  let desiredLane=o.laneTarget;
+  if(o.laneTimer<=0){
+   if(playerNear){
+    // سبقت از بازیکن: انتخاب سمت آزاد و حفظ آن تا پایان مانور.
+    if(playerAhead){
+     const side=player.root.position.x>=o.car.root.position.x?-1:1;
+     desiredLane=side*4.8;o.aiMode="overtake";
+    }else{
+     // دفاع از موقعیت: حرکت به خط داخلی/خارجی بدون بستن ناگهانی مسیر.
+     desiredLane=(o.lane>=0?1:-1)*5.1;o.aiMode="defend";
+    }
+   }else if(traffic){
+    desiredLane=o.lane>=0?-5.2:5.2;o.aiMode="avoid";
+   }else{
+    const rhythm=Math.floor(o.progress*72)%4;
+    desiredLane=(rhythm===0||rhythm===3)?-2.7:2.7;o.aiMode="race";
+   }
+   // محدودکردن خط حرکت به محدوده امن پیست.
+   desiredLane=THREE.MathUtils.clamp(desiredLane,-5.8,5.8);
+   o.laneTarget=desiredLane;o.laneTimer=playerNear?.75:1.35;
+  }
+  o.lane=THREE.MathUtils.damp(o.lane,o.laneTarget,o.aiMode==="overtake"?1.15:1.65,dt);
+
+  // کاهش سرعت در پیچ و هنگام نزدیک‌شدن بیش از حد به خودروی جلویی.
+  let trafficSlow=1;
+  if(traffic&&trafficGap<.012)trafficSlow=.82;
+  if(playerInFront&&absGap<.009)trafficSlow=.88;
+  const targetSpeed=o.baseSpeed*cornerFactor*cornerBrake*trafficSlow;
+  o.speed=THREE.MathUtils.damp(o.speed,targetSpeed,1.05,dt);
+  o.progress=(o.progress+o.speed*dt*.55/curve.getLength()+1)%1;
+  placeOpponent(o);
+ }
+ let rank=1;
+ for(const o of opponents){let gap=playerProgress-o.progress;if(gap<-.5)gap+=1;if(gap>.5)gap-=1;if(gap<0)rank++;}
+ document.getElementById("position").textContent=rank+"/"+(opponents.length+1);
+}
+function updateCamera(dt){
+ if(pitBusy||pitMenuOpen){
+  const base=player.root.position.clone();
+  const focus=base.clone();focus.y+=1.2;
+  const view=base.clone().add(new THREE.Vector3(13,9,16));
+  camera.position.lerp(view,1-Math.pow(.002,dt));
+  camera.lookAt(focus);
+  return;
+ }
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ if(cameraMode==="cockpit"){
+  camera.position.copy(player.root.position).add(new THREE.Vector3(0,1.75,0)).addScaledVector(forward,.55);
+  const look=player.root.position.clone().addScaledVector(forward,25);
+  look.y+=1.1;camera.lookAt(look);
+ }else{
+  const desired=player.root.position.clone().addScaledVector(forward,-9);
+  desired.y+=5;
+  camera.position.lerp(desired,1-Math.pow(.001,dt));
+  const look=player.root.position.clone().addScaledVector(forward,4);
+  look.y+=1;camera.lookAt(look);
+ }
+}
+
+function drawTrackMap(){
+ const canvas=document.getElementById("trackMap"),ctx=canvas.getContext("2d");
+ const w=canvas.width,h=canvas.height,pad=20;ctx.clearRect(0,0,w,h);
+ ctx.fillStyle="#101b27";ctx.fillRect(0,0,w,h);
+ const allMapPoints=centers.concat(pitCenters);const xs=allMapPoints.map(p=>p.x),zs=allMapPoints.map(p=>p.z);
+ const minX=Math.min(...xs)-24,maxX=Math.max(...xs)+24,minZ=Math.min(...zs)-24,maxZ=Math.max(...zs)+24;
+ const scale=Math.min((w-pad*2)/(maxX-minX),(h-pad*2)/(maxZ-minZ));
+ const pt=p=>({x:pad+(p.x-minX)*scale,y:h-pad-(p.z-minZ)*scale});
+ ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
+ centers.forEach((p,i)=>{const q=pt(p);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});
+ ctx.closePath();ctx.strokeStyle="#d7dce2";ctx.lineWidth=trackWidth*scale+3;ctx.stroke();
+ ctx.strokeStyle="#3b454f";ctx.lineWidth=Math.max(5,trackWidth*scale);ctx.stroke();
+ // مسیر پیت به شکل شاخه‌ای مجزا در نقشه
+ ctx.beginPath();pitCenters.forEach((p,i)=>{const q=pt(p);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});
+ ctx.strokeStyle="#f0b52a";ctx.lineWidth=5;ctx.stroke();
+ const pb=pt(pitPoint);ctx.fillStyle="#f0b52a";ctx.fillRect(pb.x-4,pb.y-4,8,8);
+ const pp=pt(player.root.position);ctx.beginPath();ctx.arc(pp.x,pp.y,5,0,Math.PI*2);ctx.fillStyle="#39e879";ctx.fill();
+ opponents.forEach(o=>{const q=pt(o.car.root.position);ctx.beginPath();ctx.arc(q.x,q.y,2.7,0,Math.PI*2);ctx.fillStyle="#e64b4b";ctx.fill();});
+ const sp=pt(start);ctx.fillStyle="#ffffff";ctx.fillRect(sp.x-2,sp.y-2,4,4);
+}
+
+function animate(){
+ requestAnimationFrame(animate);
+ onlineSendState();
+ for(const [id,p] of remotePlayers){if(Date.now()-p.lastSeen>8000){scene.remove(p.car.root);remotePlayers.delete(id);}}
+ const dt=Math.min(clock.getDelta(),.04);
+ updateCar(dt);
+ updateOpponents(dt);
+ updateCamera(dt);
+ drawTrackMap();
+ renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+const readyButton=document.getElementById("start");
+readyButton.disabled=false;
+readyButton.textContent="شروع مسابقه";
+}
+})();
+</script>
+</body>
+</html>
